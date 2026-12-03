@@ -1,1 +1,8 @@
-
+{
+  "appId": "com.dinacharyam.diary",
+  "appName": "Dinacharyam",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
