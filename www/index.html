@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="ml">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ദിനചര്യം · Daily Diary (HFS)</title>
+    <link
+      id="hfs-favicon"
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 120'%3E%3Crect x='8' y='24' width='76' height='72' rx='36' fill='none' stroke='%230056d2' stroke-width='11'/%3E%3Cpath d='M30 42 V78 M52 42 V78 M30 60 H52' stroke='%230056d2' stroke-width='9' stroke-linecap='round' fill='none'/%3E%3Crect x='66' y='24' width='84' height='72' rx='36' fill='none' stroke='%230078e8' stroke-width='11'/%3E%3Cpath d='M95 44 H122 M95 44 V78 M95 61 H116' stroke='%230078e8' stroke-width='9' stroke-linecap='round' fill='none'/%3E%3Crect x='132' y='24' width='100' height='72' rx='36' fill='none' stroke='%2300a8ff' stroke-width='11'/%3E%3Cpath d='M188 45 C172 45 166 53 176 60 C188 67 184 76 166 76' stroke='%2300a8ff' stroke-width='9' stroke-linecap='round' fill='none'/%3E%3Cpath d='M22 88 L128 34' stroke='%2300a8ff' stroke-width='8' stroke-linecap='round'/%3E%3Cpolygon points='134,31 118,31 125,44' fill='%2300a8ff'/%3E%3C/svg%3E"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['Fraunces', 'Noto Sans Malayalam', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'Noto Sans Malayalam', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      :root {
+        --font-display: 'Fraunces', 'Noto Sans Malayalam', Georgia, serif;
+        --font-sans: 'Plus Jakarta Sans', 'Noto Sans Malayalam', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      }
+      body {
+        font-family: var(--font-sans);
+        overscroll-behavior-y: contain;
+        -webkit-tap-highlight-color: transparent;
+      }
+      h1, h2, .font-display { font-family: var(--font-display); }
+      .font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      .diary-ruled-textarea {
+        line-height: 32px;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          rgba(30, 58, 95, 0.11) 31px,
+          rgba(30, 58, 95, 0.11) 32px
+        );
+        background-attachment: local;
+      }
+      .dark .diary-ruled-textarea {
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          rgba(148, 163, 184, 0.14) 31px,
+          rgba(148, 163, 184, 0.14) 32px
+        );
+      }
+      .diary-ruled-line {
+        line-height: 32px;
+        border-bottom: 1px solid rgba(30, 58, 95, 0.12);
+      }
+      .dark .diary-ruled-line {
+        border-bottom-color: rgba(148, 163, 184, 0.14);
+      }
+    </style>
+  </head>
+  <body class="bg-[#FAF9F6] text-[#18181B] antialiased selection:bg-[#1E3A5F]/15 dark:bg-[#0F1115] dark:text-[#ECEEF2] dark:selection:bg-[#60A5FA]/20">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useCallback, useEffect, useMemo, useState } = React;
+
+      const HfsLogoIcon = ({ className = 'w-12 h-6' }) => (
+        <svg className={className} viewBox="0 0 240 120" aria-label="HFS Logo">
+          <rect x="8" y="24" width="76" height="72" rx="36" fill="none" stroke="#0056d2" strokeWidth="11" />
+          <path d="M30 42 V78 M52 42 V78 M30 60 H52" stroke="#0056d2" strokeWidth="9" strokeLinecap="round" fill="none" />
+          <rect x="66" y="24" width="84" height="72" rx="36" fill="none" stroke="#0078e8" strokeWidth="11" />
+          <path d="M95 44 H122 M95 44 V78 M95 61 H116" stroke="#0078e8" strokeWidth="9" strokeLinecap="round" fill="none" />
+          <rect x="132" y="24" width="100" height="72" rx="36" fill="none" stroke="#00a8ff" strokeWidth="11" />
+          <path d="M188 45 C172 45 166 53 176 60 C188 67 184 76 166 76" stroke="#00a8ff" strokeWidth="9" strokeLinecap="round" fill="none" />
+          <path d="M22 88 L128 34" stroke="#00a8ff" strokeWidth="8" strokeLinecap="round" />
+          <polygon points="134,31 118,31 125,44" fill="#00a8ff" />
+        </svg>
+      );
+
+      const GoogleLogo = ({ className = 'w-4 h-4' }) => (
+        <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+        </svg>
+      );
+
+      const SvgIcon = ({ name, className = 'w-4 h-4' }) => {
+        const props = {
+          className,
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: '2',
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': 'true',
+        };
+        switch (name) {
+          case 'book-open': return <svg {...props}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>;
+          case 'calendar-days': return <svg {...props}><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></svg>;
+          case 'history': return <svg {...props}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></svg>;
+          case 'users': return <svg {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
+          case 'receipt': return <svg {...props}><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M13 16H8" /></svg>;
+          case 'hard-drive': return <svg {...props}><line x1="22" x2="2" y1="12" y2="12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>;
+          case 'sun': return <svg {...props}><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="M2 12h2" /><path d="M20 12h2" /></svg>;
+          case 'moon': return <svg {...props}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>;
+          case 'chevron-left': return <svg {...props}><path d="m15 18-6-6 6-6" /></svg>;
+          case 'chevron-right': return <svg {...props}><path d="m9 18 6-6-6-6" /></svg>;
+          case 'bookmark': return <svg {...props}><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" /></svg>;
+          case 'map-pin': return <svg {...props}><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>;
+          case 'trash-2': return <svg {...props}><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>;
+          case 'plus': return <svg {...props}><path d="M5 12h14" /><path d="M12 5v14" /></svg>;
+          case 'bell-ring': return <svg {...props}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>;
+          case 'x': return <svg {...props}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>;
+          case 'download': return <svg {...props}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>;
+          case 'share-2': return <svg {...props}><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg>;
+          case 'folder': return <svg {...props}><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg>;
+          default: return null;
+        }
+      };
+
+      const TRANSLATIONS = {
+        ml: {
+          appName: 'ദിനചര്യം',
+          tabs: {
+            today: 'ഇന്ന്',
+            calendar: 'കലണ്ടർ',
+            history: 'ടൈംലൈൻ',
+            meetings: 'മീറ്റിംഗ്സ്',
+            expenses: 'ചെലവ്',
+            memory: 'മെമ്മറി',
+          },
+          todayLabel: 'ഇന്ന്',
+          yesterdayLabel: 'ഇന്നലെ',
+          tomorrowLabel: 'നാളെ',
+          jumpToToday: 'ഇന്നത്തെ പേജ്',
+          previousPage: 'മുൻ പേജ്',
+          nextPage: 'അടുത്ത പേജ്',
+          savedToPhone: 'ഫോൺ മെമ്മറിയിൽ സേവ് ചെയ്തു',
+          titlePlaceholder: 'ഇന്നത്തെ ദിവസത്തിന് ഒരു തലക്കെട്ട് നൽകുക...',
+          contentPlaceholder: 'ഇന്നത്തെ വിശേഷങ്ങൾ, ചിന്തകൾ, അനുഭവങ്ങൾ ഇവിടെ എഴുതാം...',
+          locationPlaceholder: 'ഉദാ: ദുബായ്, വീട്, ഓഫീസ്',
+          momentsHeading: 'ദിവസത്തെ പ്രധാന കാര്യങ്ങൾ',
+          momentPlaceholder: 'ഒരു സംഭവം, ചെലവ്, അല്ലെങ്കിൽ ടാസ്ക് ചേർക്കുക...',
+          momentAmountPlaceholder: 'തുക',
+          addMoment: 'ചേർക്കുക',
+          noMoments: 'ഈ ദിവസത്തേക്ക് കാര്യങ്ങളൊന്നും ചേർത്തിട്ടില്ല.',
+          openNotifBtn: 'നോട്ടിഫിക്കേഷൻ ആക്ടീവ് / ഓപ്പൺ',
+          notifActiveMsg: 'നോട്ടിഫിക്കേഷൻ ആക്ടീവ് ആയി തുറന്നു.',
+          calendarHeading: 'ദിവസങ്ങളുടെ കലണ്ടർ',
+          calendarSub: 'ഓരോ ദിവസത്തെയും കുറിപ്പുകൾ കാണാൻ തീയതിയിൽ തൊടുക.',
+          openDay: 'ഈ ദിവസം തുറക്കുക',
+          historyHeading: 'ടൈംലൈൻ (എല്ലാ ദിവസങ്ങളിലെയും ഓർമ്മകൾ)',
+          searchPlaceholder: 'വാക്കുകൾ, സ്ഥലം, അല്ലെങ്കിൽ തലക്കെട്ട് തിരയുക...',
+          noHistoryResults: 'തിരഞ്ഞതുമായി യോജിക്കുന്ന കുറിപ്പുകൾ കണ്ടെത്തിയില്ല.',
+          shareAllDays: 'Share All (Day-by-Day)',
+          exportWhatsApp: 'WhatsApp-ലേക്ക് എക്സ്പോർട്ട്',
+          exportSave: 'എക്സ്പോർട്ട് & സേവ്',
+          meetingsHeading: 'മീറ്റിംഗ് മിനിറ്റ്സ് & ഫോളോ-അപ്പ്',
+          meetingsSub: 'മീറ്റിംഗിലെ തീരുമാനങ്ങളും തുടർനടപടികളും (Follow-ups) ഇവിടെ രേഖപ്പെടുത്തി ട്രാക്ക് ചെയ്യാം.',
+          meetingTitlePlaceholder: 'മീറ്റിംഗ് തലക്കെട്ട് (ഉദാ: Sales Review / Client Meeting)...',
+          meetingAttendeesPlaceholder: 'പങ്കെടുത്തവർ (Attendees)...',
+          meetingNotesPlaceholder: 'മീറ്റിംഗ് മിനിറ്റ്സ് & പ്രധാന തീരുമാനങ്ങൾ...',
+          addMeetingBtn: 'മീറ്റിംഗ് ചേർക്കുക',
+          followUpPlaceholder: 'ഫോളോ-അപ്പ് ചെയ്യേണ്ട കാര്യം...',
+          followUpOwnerPlaceholder: 'ഉത്തരവാദി (Owner)',
+          addFollowUpBtn: 'ഫോളോ-അപ്പ് ചേർക്കുക',
+          noMeetings: 'മീറ്റിംഗ് മിനിറ്റ്സ് ഇതുവരെ ചേർത്തിട്ടില്ല.',
+          expensesHeading: 'ദിവസേനയുള്ള ചെലവുകൾ',
+          totalExpensesLabel: 'ആകെ ചെലവ്',
+          dailyExpenseTotalLabel: 'ഈ ദിവസത്തെ ചെലവ്',
+          allExpenseDays: 'എല്ലാ ദിവസവും',
+          expenseDescPlaceholder: 'ചെലവ് വിവരണം...',
+          expenseAmountPlaceholder: 'തുക',
+          addExpenseBtn: 'ചെലവ് ചേർക്കുക',
+          noExpensesLogged: 'ഇതുവരെ ചെലവുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.',
+          googleSignBtn: 'Google Email ID സൈൻ-ഇൻ',
+          googleSignedInPrefix: 'Google ID:',
+          memoryHeading: 'മെമ്മറി & സ്റ്റോറേജ് ലൊക്കേഷൻ',
+          memorySub: 'സ്റ്റോറേജ് സെലക്ട് ചെയ്യുമ്പോൾ ഫോണിൽ ഏത് ഭാഗത്താണ് സേവ് ആകുന്നതെന്ന് ഇവിടെ കാണാം.',
+          storageTargetLabel: 'സേവ് ചെയ്യേണ്ട ഫോൺ സ്റ്റോറേജ് ലൊക്കേഷൻ',
+          storageSavedLocationLabel: 'നിലവിൽ തിരഞ്ഞെടുത്ത ഫോൺ പാത്ത്',
+          saveBackupBtn: 'ഫയൽ സേവ് ചെയ്യുക (.json)',
+          momentCategories: {
+            event: 'സംഭവം',
+            task: 'ചെയ്യാനുള്ളത്',
+            expense: 'ചെലവ്',
+            thought: 'ചിന്ത',
+          },
+          weekdaysFull: ['ഞായർ', 'തിങ്കൾ', 'ചൊവ്വ', 'ബുധൻ', 'വ്യാഴം', 'വെള്ളി', 'ശനി'],
+          months: [
+            'ജനുവരി', 'ഫെബ്രുവരി', 'മാർച്ച്', 'ഏപ്രിൽ', 'മേയ്', 'ജൂൺ',
+            'ജൂലൈ', 'ഓഗസ്റ്റ്', 'സെപ്റ്റംബർ', 'ഒക്ടോബർ', 'നവംബർ', 'ഡിസംബർ',
+          ],
+        },
+        en: {
+          appName: 'Daily Diary',
+          tabs: {
+            today: 'Journal',
+            calendar: 'Calendar',
+            history: 'Timeline',
+            meetings: 'Meetings',
+            expenses: 'Expenses',
+            memory: 'Memory',
+          },
+          todayLabel: 'Today',
+          yesterdayLabel: 'Yesterday',
+          tomorrowLabel: 'Tomorrow',
+          jumpToToday: 'Today Bookmark',
+          previousPage: 'Previous Page',
+          nextPage: 'Next Page',
+          savedToPhone: 'Saved in phone memory',
+          titlePlaceholder: 'Give this day a headline...',
+          contentPlaceholder: 'Write about your day, reflections, and details...',
+          locationPlaceholder: 'e.g., Dubai, Home, Office',
+          momentsHeading: 'Daily Log & Moments',
+          momentPlaceholder: 'Add a moment, task, or expense...',
+          momentAmountPlaceholder: 'Amount',
+          addMoment: 'Add',
+          noMoments: 'No moments logged for this date yet.',
+          openNotifBtn: 'Open / Active Notification',
+          notifActiveMsg: 'Notification opened and active.',
+          calendarHeading: 'Day-by-Day Calendar',
+          calendarSub: 'Tap any date to read or update that day’s diary details.',
+          openDay: 'Open Entry',
+          historyHeading: 'Timeline (All Diary Memories)',
+          searchPlaceholder: 'Search words, locations, or headlines...',
+          noHistoryResults: 'No diary entries match your search.',
+          shareAllDays: 'Share All (Day-by-Day)',
+          exportWhatsApp: 'Export to WhatsApp',
+          exportSave: 'Export & Save',
+          meetingsHeading: 'Meeting Minutes & Follow-ups',
+          meetingsSub: 'Log meeting minutes, decisions, and track follow-up action items.',
+          meetingTitlePlaceholder: 'Meeting Title (e.g., Weekly Sales Review)...',
+          meetingAttendeesPlaceholder: 'Attendees...',
+          meetingNotesPlaceholder: 'Meeting minutes & key decisions...',
+          addMeetingBtn: 'Save Meeting',
+          followUpPlaceholder: 'Follow-up action item...',
+          followUpOwnerPlaceholder: 'Owner',
+          addFollowUpBtn: 'Add Follow-up',
+          noMeetings: 'No meeting minutes logged yet.',
+          expensesHeading: 'Daily Expenses',
+          totalExpensesLabel: 'Total Spent',
+          dailyExpenseTotalLabel: 'Day Total',
+          allExpenseDays: 'All Days',
+          expenseDescPlaceholder: 'Expense item...',
+          expenseAmountPlaceholder: 'Amount',
+          addExpenseBtn: 'Add Expense',
+          noExpensesLogged: 'No daily expenses recorded yet.',
+          googleSignBtn: 'Sign in with Google Email ID',
+          googleSignedInPrefix: 'Google ID:',
+          memoryHeading: 'Memory & Storage Location',
+          memorySub: 'Select storage and see the exact save location on your phone.',
+          storageTargetLabel: 'Phone Storage Save Location',
+          storageSavedLocationLabel: 'Active Phone Save Path',
+          saveBackupBtn: 'Save Backup (.json)',
+          momentCategories: {
+            event: 'Event',
+            task: 'Task',
+            expense: 'Expense',
+            thought: 'Thought',
+          },
+          weekdaysFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+          months: [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December',
+          ],
+        },
+      };
+
+      const STORAGE_LOCATIONS = [
+        { id: 'downloads', labelMl: 'ഫോൺ സ്റ്റോറേജ് → Downloads / HFS_Diary', path: 'Internal Storage/Download/HFS_Diary' },
+        { id: 'documents', labelMl: 'ഫോൺ സ്റ്റോറേജ് → Documents / HFS_Diary', path: 'Internal Storage/Documents/HFS_Diary' },
+        { id: 'icloud', labelMl: 'iPhone Files App → iCloud Drive / HFS_Diary', path: 'iCloud Drive/HFS_Diary' },
+        { id: 'sdcard', labelMl: 'SD Card / External Storage → HFS_Backup', path: 'SD Card/HFS_Backup' },
+      ];
+
+      function formatDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getTodayKey() { return formatDateKey(new Date()); }
+
+      function parseDateKey(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+      }
+
+      function shiftDateKey(dateKey, deltaDays) {
+        const d = parseDateKey(dateKey);
+        d.setDate(d.getDate() + deltaDays);
+        return formatDateKey(d);
+      }
+
+      function formatDisplayDate(dateKey, lang) {
+        const date = parseDateKey(dateKey);
+        const t = TRANSLATIONS[lang];
+        const today = getTodayKey();
+        const yesterday = shiftDateKey(today, -1);
+        const tomorrow = shiftDateKey(today, 1);
+        let relativeTag = null;
+        if (dateKey === today) relativeTag = t.todayLabel;
+        else if (dateKey === yesterday) relativeTag = t.yesterdayLabel;
+        else if (dateKey === tomorrow) relativeTag = t.tomorrowLabel;
+        return {
+          dayNumber: date.getDate(),
+          monthName: t.months[date.getMonth()],
+          year: date.getFullYear(),
+          weekday: t.weekdaysFull[date.getDay()],
+          relativeTag,
+        };
+      }
+
+      function formatCurrentClockTime() {
+        const now = new Date();
+        return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function parseAmountNumber(raw) {
+        if (!raw) return 0;
+        const cleaned = String(raw).replace(/[^0-9.-]+/g, '');
+        const num = parseFloat(cleaned);
+        return Number.isFinite(num) ? Math.max(0, num) : 0;
+      }
+
+      function formatCurrencyAmount(amountNum) {
+        return Number.isInteger(amountNum)
+          ? amountNum.toLocaleString()
+          : amountNum.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      }
+
+      function triggerBrowserDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 20000);
+      }
+
+      function shareToWhatsAppDirect(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(() => {});
+          }
+        } catch {}
+        const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          window.location.href = `whatsapp://send?text=${encodeURIComponent(text)}`;
+        }
+      }
+
+      function buildDayByDayTimelineText(list, lang) {
+        const sorted = [...list].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+        const lines = sorted.map((entry, idx) => {
+          const d = formatDisplayDate(entry.dateKey, lang);
+          const parts = [
+            `📌 *Day ${idx + 1} — ${entry.dateKey} (${d.dayNumber} ${d.monthName} ${d.year}, ${d.weekday})*`,
+          ];
+          if (entry.title) parts.push(`*${entry.title}*`);
+          if (entry.location) parts.push(`📍 ${entry.location}`);
+          if (entry.content) parts.push(entry.content);
+          if (entry.moments && entry.moments.length > 0) {
+            entry.moments.forEach((m) => {
+              parts.push(`• [${m.time}] ${m.text}${m.amount ? ` (${m.amount})` : ''}`);
+            });
+          }
+          return parts.join('\n');
+        });
+        return `📖 *ദിനചര്യം · Timeline (Day-by-Day)*\n\n${lines.join('\n\n────────────────────\n\n')}`;
+      }
+
+      function buildExpenseExportText(groups, lang) {
+        let grandTotal = 0;
+        const blocks = groups.map((g) => {
+          grandTotal += g.total;
+          const d = formatDisplayDate(g.dateKey, lang);
+          const itemLines = g.items.map((m) => `  • [${m.time}] ${m.text}: ${m.amount || '0'}`);
+          return `📅 *${g.dateKey} (${d.dayNumber} ${d.monthName} ${d.year})*\n${itemLines.join('\n')}\n*Day Total: ${formatCurrencyAmount(g.total)}*`;
+        });
+        blocks.push(`\n💰 *Grand Total: ${formatCurrencyAmount(grandTotal)}*`);
+        return `🧾 *ദിനചര്യം · Expense Report*\n\n${blocks.join('\n\n')}`;
+      }
+
+      function buildMeetingExportText(meetings) {
+        const blocks = meetings.map((m, idx) => {
+          const followLines = (m.followUps || []).map(
+            (f) => `  • [${f.status}] ${f.text}${f.owner ? ` (@${f.owner})` : ''}${f.dueDate ? ` — Due: ${f.dueDate}` : ''}`
+          );
+          return [
+            `🤝 *Meeting ${idx + 1}: ${m.title}* (${m.date})`,
+            m.attendees ? `👥 Attendees: ${m.attendees}` : '',
+            m.notes ? `📝 Minutes:\n${m.notes}` : '',
+            followLines.length > 0 ? `✅ Follow-ups:\n${followLines.join('\n')}` : '',
+          ]
+            .filter(Boolean)
+            .join('\n');
+        });
+        return `📋 *HFS Meeting Minutes & Follow-ups*\n\n${blocks.join('\n\n────────────────────\n\n')}`;
+      }
+
+      const LS_ENTRIES_KEY = 'hfs_dinacharyam_entries_v2';
+      const LS_MEETINGS_KEY = 'hfs_dinacharyam_meetings_v1';
+      const LS_EMAIL_KEY = 'hfs_dinacharyam_google_email_v1';
+      const LS_STORAGE_PATH_KEY = 'hfs_dinacharyam_storage_path_v1';
+
+      function App() {
+        const [lang, setLang] = useState('ml');
+        const [darkMode, setDarkMode] = useState(false);
+        const [activeTab, setActiveTab] = useState('today');
+        const [selectedDateKey, setSelectedDateKey] = useState(() => getTodayKey());
+        const [entries, setEntries] = useState(() => {
+          try {
+            const raw = localStorage.getItem(LS_ENTRIES_KEY);
+            if (raw) return JSON.parse(raw);
+          } catch {}
+          const today = getTodayKey();
+          return {
+            [today]: {
+              dateKey: today,
+              title: 'ഇന്നത്തെ കുറിപ്പുകൾ',
+              content: 'ദിനചര്യം ഡയറി തയ്യാറാണ്. ടൈംലൈൻ, മീറ്റിംഗ് മിനിറ്റ്സ്, ചെലവ്, മെമ്മറി എന്നിവ എളുപ്പത്തിൽ ഉപയോഗിക്കാം.',
+              location: 'Dubai',
+              moments: [
+                {
+                  id: 'exp-init-1',
+                  time: formatCurrentClockTime(),
+                  text: 'ചായ & ലഘുഭക്ഷണം',
+                  category: 'expense',
+                  amount: '25',
+                },
+              ],
+              updatedAt: new Date().toISOString(),
+            },
+          };
+        });
+
+        const [meetings, setMeetings] = useState(() => {
+          try {
+            const raw = localStorage.getItem(LS_MEETINGS_KEY);
+            if (raw) return JSON.parse(raw);
+          } catch {}
+          return [
+            {
+              id: 'meet-1',
+              date: getTodayKey(),
+              title: 'Sales & MSL Stock Review',
+              attendees: 'Sales Team, Merchandisers',
+              notes: 'Reviewed outlet MSL stock availability, ESMA certification dates, and daily sales targets.',
+              followUps: [
+                {
+                  id: 'fu-1',
+                  text: 'Confirm GRV pickup schedule & balance confirmation',
+                  owner: 'Sales Team',
+                  dueDate: shiftDateKey(getTodayKey(), 2),
+                  status: 'Pending',
+                },
+              ],
+            },
+          ];
+        });
+
+        const [googleEmail, setGoogleEmail] = useState(() => localStorage.getItem(LS_EMAIL_KEY) || '');
+        const [storagePath, setStoragePath] = useState(
+          () => localStorage.getItem(LS_STORAGE_PATH_KEY) || STORAGE_LOCATIONS[0].path
+        );
+        const [statusBanner, setStatusBanner] = useState('');
+        const [searchQuery, setSearchQuery] = useState('');
+        const [expenseFilterDay, setExpenseFilterDay] = useState('ALL');
+        const [newTitle, setNewTitle] = useState('');
+        const [newContent, setNewContent] = useState('');
+        const [newMomentText, setNewMomentText] = useState('');
+        const [newMomentCat, setNewMomentCat] = useState('event');
+        const [newMomentAmt, setNewMomentAmt] = useState('');
+        const [newExpDesc, setNewExpDesc] = useState('');
+        const [newExpAmt, setNewExpAmt] = useState('');
+        const [newExpDate, setNewExpDate] = useState(() => getTodayKey());
+
+        const [mDate, setMDate] = useState(() => getTodayKey());
+        const [mTitle, setMTitle] = useState('');
+        const [mAttendees, setMAttendees] = useState('');
+        const [mNotes, setMNotes] = useState('');
+        const [fuInputs, setFuInputs] = useState({});
+
+        const t = TRANSLATIONS[lang];
+
+        useEffect(() => { document.documentElement.classList.toggle('dark', darkMode); }, [darkMode]);
+        useEffect(() => {
+          try { localStorage.setItem(LS_ENTRIES_KEY, JSON.stringify(entries)); } catch {}
+        }, [entries]);
+        useEffect(() => {
+          try { localStorage.setItem(LS_MEETINGS_KEY, JSON.stringify(meetings)); } catch {}
+        }, [meetings]);
+
+        const currentEntry = entries[selectedDateKey] || {
+          dateKey: selectedDateKey,
+          title: '',
+          content: '',
+          location: '',
+          moments: [],
+          updatedAt: new Date().toISOString(),
+        };
+
+        useEffect(() => {
+          setNewTitle(currentEntry.title || '');
+          setNewContent(currentEntry.content || '');
+        }, [selectedDateKey]);
+
+        const saveCurrentEntry = useCallback(
+          (patch) => {
+            setEntries((prev) => {
+              const base = prev[selectedDateKey] || {
+                dateKey: selectedDateKey,
+                title: '',
+                content: '',
+                location: '',
+                moments: [],
+              };
+              return {
+                ...prev,
+                [selectedDateKey]: {
+                  ...base,
+                  ...patch,
+                  dateKey: selectedDateKey,
+                  updatedAt: new Date().toISOString(),
+                },
+              };
+            });
+            setStatusBanner(`${t.savedToPhone} (${storagePath})`);
+          },
+          [selectedDateKey, storagePath, t.savedToPhone]
+        );
+
+        const handleGoogleSignIn = () => {
+          const entered = prompt(
+            lang === 'ml' ? 'Google Email ID നൽകുക (ഉദാ: name@gmail.com):' : 'Enter your Google Email ID:',
+            googleEmail || ''
+          );
+          if (entered && entered.includes('@')) {
+            const clean = entered.trim();
+            setGoogleEmail(clean);
+            localStorage.setItem(LS_EMAIL_KEY, clean);
+            setStatusBanner(`${t.googleSignedInPrefix} ${clean}`);
+          }
+        };
+
+        const handleOpenAndActivateNotification = async () => {
+          if ('Notification' in window) {
+            if (Notification.permission === 'default') {
+              await Notification.requestPermission().catch(() => {});
+            }
+            if (Notification.permission === 'granted') {
+              try {
+                new Notification('ദിനചര്യം · Notification Active', {
+                  body: 'നോട്ടിഫിക്കേഷൻ ആക്ടീവ് ആയി പ്രവർത്തിക്കുന്നു.',
+                });
+              } catch {}
+            }
+          }
+          setStatusBanner(t.notifActiveMsg);
+        };
+
+        const handleAddMoment = (e) => {
+          e.preventDefault();
+          if (!newMomentText.trim()) return;
+          const item = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            time: formatCurrentClockTime(),
+            text: newMomentText.trim(),
+            category: newMomentCat,
+            amount: newMomentCat === 'expense' && newMomentAmt.trim() ? newMomentAmt.trim() : undefined,
+          };
+          saveCurrentEntry({
+            title: newTitle,
+            content: newContent,
+            moments: [...(currentEntry.moments || []), item],
+          });
+          setNewMomentText('');
+          setNewMomentAmt('');
+        };
+
+        const timelineEntries = useMemo(() => {
+          const all = Object.values(entries).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+          const q = searchQuery.trim().toLowerCase();
+          if (!q) return all;
+          return all.filter(
+            (item) =>
+              (item.title || '').toLowerCase().includes(q) ||
+              (item.content || '').toLowerCase().includes(q) ||
+              (item.location || '').toLowerCase().includes(q) ||
+              item.dateKey.includes(q)
+          );
+        }, [entries, searchQuery]);
+
+        const expenseGroups = useMemo(() => {
+          const sorted = Object.values(entries).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+          const groups = [];
+          for (const entry of sorted) {
+            const expItems = (entry.moments || []).filter((m) => m.category === 'expense');
+            if (expItems.length > 0) {
+              const total = expItems.reduce((s, m) => s + parseAmountNumber(m.amount), 0);
+              groups.push({ dateKey: entry.dateKey, items: expItems, total });
+            }
+          }
+          return groups;
+        }, [entries]);
+
+        const visibleExpenseGroups = useMemo(() => {
+          if (expenseFilterDay === 'ALL') return expenseGroups;
+          return expenseGroups.filter((g) => g.dateKey === expenseFilterDay);
+        }, [expenseGroups, expenseFilterDay]);
+
+        const totalExpenseAll = useMemo(
+          () => expenseGroups.reduce((s, g) => s + g.total, 0),
+          [expenseGroups]
+        );
+
+        const handleAddExpense = (e) => {
+          e.preventDefault();
+          if (!newExpDesc.trim() && !newExpAmt.trim()) return;
+          const targetKey = newExpDate || getTodayKey();
+          setEntries((prev) => {
+            const base = prev[targetKey] || {
+              dateKey: targetKey,
+              title: '',
+              content: '',
+              location: '',
+              moments: [],
+            };
+            const expItem = {
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              time: formatCurrentClockTime(),
+              text: newExpDesc.trim() || t.momentCategories.expense,
+              category: 'expense',
+              amount: newExpAmt.trim() || '0',
+            };
+            return {
+              ...prev,
+              [targetKey]: {
+                ...base,
+                moments: [...(base.moments || []), expItem],
+                updatedAt: new Date().toISOString(),
+              },
+            };
+          });
+          setNewExpDesc('');
+          setNewExpAmt('');
+          setStatusBanner(`${t.savedToPhone} (${storagePath})`);
+        };
+
+        const handleCreateMeeting = (e) => {
+          e.preventDefault();
+          if (!mTitle.trim() && !mNotes.trim()) return;
+          const newItem = {
+            id: `meet-${Date.now()}`,
+            date: mDate || getTodayKey(),
+            title: mTitle.trim() || 'Meeting Minutes',
+            attendees: mAttendees.trim(),
+            notes: mNotes.trim(),
+            followUps: [],
+          };
+          setMeetings((prev) => [newItem, ...prev]);
+          setMTitle('');
+          setMAttendees('');
+          setMNotes('');
+          setStatusBanner(`${t.savedToPhone} (${storagePath})`);
+        };
+
+        const handleAddFollowUp = (meetingId) => {
+          const draft = fuInputs[meetingId] || {};
+          if (!draft.text || !draft.text.trim()) return;
+          const newFu = {
+            id: `fu-${Date.now()}`,
+            text: draft.text.trim(),
+            owner: (draft.owner || '').trim(),
+            dueDate: draft.dueDate || getTodayKey(),
+            status: 'Pending',
+          };
+          setMeetings((prev) =>
+            prev.map((m) =>
+              m.id === meetingId ? { ...m, followUps: [...(m.followUps || []), newFu] } : m
+            )
+          );
+          setFuInputs((prev) => ({ ...prev, [meetingId]: { text: '', owner: '', dueDate: getTodayKey() } }));
+        };
+
+        const cycleFollowUpStatus = (meetingId, fuId) => {
+          const order = ['Pending', 'In Progress', 'Completed'];
+          setMeetings((prev) =>
+            prev.map((m) => {
+              if (m.id !== meetingId) return m;
+              return {
+                ...m,
+                followUps: (m.followUps || []).map((f) => {
+                  if (f.id !== fuId) return f;
+                  const nextIdx = (order.indexOf(f.status) + 1) % order.length;
+                  return { ...f, status: order[nextIdx] };
+                }),
+              };
+            })
+          );
+        };
+
+        const exportTimelineWhatsApp = (list) => {
+          const text = buildDayByDayTimelineText(list, lang);
+          shareToWhatsAppDirect(text);
+          setStatusBanner('WhatsApp-ലേക്ക് Day-by-Day ടൈംലൈൻ അയച്ചു.');
+        };
+
+        const exportTimelineFile = (list, filename = 'timeline-day-by-day.txt') => {
+          const text = buildDayByDayTimelineText(list, lang);
+          triggerBrowserDownload(text, filename, 'text/plain;charset=utf-8');
+          setStatusBanner(`${filename} → ${storagePath}`);
+        };
+
+        const exportExpensesWhatsApp = (groups) => {
+          const text = buildExpenseExportText(groups, lang);
+          shareToWhatsAppDirect(text);
+          setStatusBanner('WhatsApp-ലേക്ക് ചെലവ് റിപ്പോർട്ട് അയച്ചു.');
+        };
+
+        const exportExpensesFile = (groups) => {
+          const text = buildExpenseExportText(groups, lang);
+          triggerBrowserDownload(text, 'expense-export.txt', 'text/plain;charset=utf-8');
+          setStatusBanner(`expense-export.txt → ${storagePath}`);
+        };
+
+        const navTabs = [
+          { id: 'today', label: t.tabs.today, icon: 'book-open' },
+          { id: 'calendar', label: t.tabs.calendar, icon: 'calendar-days' },
+          { id: 'history', label: t.tabs.history, icon: 'history' },
+          { id: 'meetings', label: t.tabs.meetings, icon: 'users' },
+          { id: 'expenses', label: t.tabs.expenses, icon: 'receipt' },
+          { id: 'memory', label: t.tabs.memory, icon: 'hard-drive' },
+        ];
+
+        const dispDate = formatDisplayDate(selectedDateKey, lang);
+
+        return (
+          <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#18181B] dark:bg-[#0F1115] dark:text-[#ECEEF2]">
+            <header className="sticky top-0 z-30 bg-[#FAF9F6]/95 dark:bg-[#0F1115]/95 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800 pt-safe">
+              <div className="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-10 px-2 rounded-xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 flex items-center justify-center shrink-0">
+                    <HfsLogoIcon className="w-12 h-6" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('today')}
+                    className="font-display text-lg font-bold tracking-tight cursor-pointer"
+                  >
+                    {t.appName}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={handleOpenAndActivateNotification}
+                    className="min-h-[38px] px-3 rounded-full bg-amber-100 text-amber-950 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-300/70 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <SvgIcon name="bell-ring" className="w-3.5 h-3.5" />
+                    <span>{t.openNotifBtn}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleGoogleSignIn}
+                    className="min-h-[38px] px-3 rounded-full bg-white dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <GoogleLogo className="w-3.5 h-3.5" />
+                    <span>{googleEmail ? `${t.googleSignedInPrefix} ${googleEmail}` : t.googleSignBtn}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setLang((l) => (l === 'ml' ? 'en' : 'ml'))}
+                    className="min-h-[38px] px-3 rounded-full bg-white dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700 text-xs font-semibold cursor-pointer"
+                  >
+                    {lang === 'ml' ? 'EN' : 'മല'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setDarkMode((d) => !d)}
+                    className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-full bg-white dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700 cursor-pointer"
+                  >
+                    <SvgIcon name={darkMode ? 'sun' : 'moon'} className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="max-w-6xl mx-auto px-4 pb-3">
+                <nav className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  {navTabs.map((tab) => {
+                    const active = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`min-h-[44px] px-3 py-2 rounded-full text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#1E3A5F] text-white dark:bg-[#3B82F6] shadow-sm'
+                            : 'bg-white dark:bg-[#181B21] text-zinc-700 dark:text-zinc-300 border border-stone-200 dark:border-zinc-800 hover:bg-stone-100 dark:hover:bg-zinc-800'
+                        }`}
+                      >
+                        <SvgIcon name={tab.icon} className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{tab.label}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+            </header>
+
+            {statusBanner && (
+              <div className="max-w-6xl w-full mx-auto px-4 pt-3">
+                <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-4 py-2.5 text-xs font-medium text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-2">
+                  <span>{statusBanner}</span>
+                  <button type="button" onClick={() => setStatusBanner('')} className="cursor-pointer">
+                    <SvgIcon name="x" className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+              {activeTab === 'today' && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDateKey(shiftDateKey(selectedDateKey, -1))}
+                      className="min-h-[42px] px-4 rounded-full bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <SvgIcon name="chevron-left" className="w-4 h-4" />
+                      <span>{t.previousPage}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDateKey(getTodayKey())}
+                      className="min-h-[42px] px-4 rounded-full bg-amber-100 text-amber-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <SvgIcon name="bookmark" className="w-4 h-4" />
+                      <span>{t.jumpToToday}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDateKey(shiftDateKey(selectedDateKey, 1))}
+                      className="min-h-[42px] px-4 rounded-full bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <span>{t.nextPage}</span>
+                      <SvgIcon name="chevron-right" className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="rounded-3xl bg-[#FDFBF5] dark:bg-[#181B21] border border-stone-300 dark:border-zinc-800 p-5 sm:p-8 shadow-xs space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 dark:border-zinc-800 pb-4">
+                      <div>
+                        <div className="text-xs font-semibold text-[#1E3A5F] dark:text-blue-400">
+                          {dispDate.relativeTag ? `${dispDate.relativeTag} · ` : ''}
+                          {dispDate.weekday}
+                        </div>
+                        <h1 className="font-display text-2xl sm:text-3xl font-bold">
+                          {dispDate.dayNumber} {dispDate.monthName} {dispDate.year}
+                        </h1>
+                      </div>
+
+                      <div className="flex items-center gap-2 border-b border-stone-300 dark:border-zinc-700 pb-1">
+                        <SvgIcon name="map-pin" className="w-4 h-4 text-zinc-400" />
+                        <input
+                          type="text"
+                          value={currentEntry.location || ''}
+                          onChange={(e) => saveCurrentEntry({ location: e.target.value })}
+                          placeholder={t.locationPlaceholder}
+                          className="bg-transparent text-xs focus:outline-none w-36"
+                        />
+                      </div>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={newTitle}
+                      onChange={(e) => {
+                        setNewTitle(e.target.value);
+                        saveCurrentEntry({ title: e.target.value, content: newContent });
+                      }}
+                      placeholder={t.titlePlaceholder}
+                      className="w-full diary-ruled-line bg-transparent font-display text-xl font-semibold focus:outline-none"
+                    />
+
+                    <textarea
+                      rows={8}
+                      value={newContent}
+                      onChange={(e) => {
+                        setNewContent(e.target.value);
+                        saveCurrentEntry({ title: newTitle, content: e.target.value });
+                      }}
+                      placeholder={t.contentPlaceholder}
+                      className="w-full diary-ruled-textarea bg-transparent text-sm sm:text-base focus:outline-none resize-y"
+                    />
+
+                    <div className="pt-3 border-t border-stone-200 dark:border-zinc-800 space-y-3">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                        {t.momentsHeading}
+                      </h3>
+
+                      <form onSubmit={handleAddMoment} className="flex flex-wrap gap-2">
+                        <select
+                          value={newMomentCat}
+                          onChange={(e) => setNewMomentCat(e.target.value)}
+                          className="rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-semibold"
+                        >
+                          <option value="event">{t.momentCategories.event}</option>
+                          <option value="task">{t.momentCategories.task}</option>
+                          <option value="expense">{t.momentCategories.expense}</option>
+                          <option value="thought">{t.momentCategories.thought}</option>
+                        </select>
+                        <input
+                          type="text"
+                          value={newMomentText}
+                          onChange={(e) => setNewMomentText(e.target.value)}
+                          placeholder={t.momentPlaceholder}
+                          className="flex-1 min-w-[180px] rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs"
+                        />
+                        {newMomentCat === 'expense' && (
+                          <input
+                            type="text"
+                            value={newMomentAmt}
+                            onChange={(e) => setNewMomentAmt(e.target.value)}
+                            placeholder={t.momentAmountPlaceholder}
+                            className="w-28 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-mono-num"
+                          />
+                        )}
+                        <button
+                          type="submit"
+                          className="min-h-[40px] px-4 rounded-full bg-[#1E3A5F] text-white dark:bg-[#3B82F6] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <SvgIcon name="plus" className="w-3.5 h-3.5" />
+                          <span>{t.addMoment}</span>
+                        </button>
+                      </form>
+
+                      {(currentEntry.moments || []).length === 0 ? (
+                        <p className="text-xs text-zinc-400">{t.noMoments}</p>
+                      ) : (
+                        <ul className="divide-y divide-stone-200 dark:divide-zinc-800">
+                          {currentEntry.moments.map((m) => (
+                            <li key={m.id} className="py-2 flex items-center justify-between gap-2 text-xs">
+                              <span>
+                                <strong className="font-mono-num">[{m.time}]</strong> {m.text}
+                                {m.amount ? ` · ${m.amount}` : ''}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  saveCurrentEntry({
+                                    moments: currentEntry.moments.filter((x) => x.id !== m.id),
+                                  })
+                                }
+                                className="text-zinc-400 hover:text-red-600 cursor-pointer"
+                              >
+                                <SvgIcon name="trash-2" className="w-4 h-4" />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'calendar' && (
+                <div className="rounded-3xl bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 p-6 space-y-4">
+                  <h2 className="font-display text-2xl font-bold">{t.calendarHeading}</h2>
+                  <p className="text-sm text-zinc-500">{t.calendarSub}</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {Object.values(entries)
+                      .sort((a, b) => b.dateKey.localeCompare(a.dateKey))
+                      .map((item) => (
+                        <button
+                          key={item.dateKey}
+                          type="button"
+                          onClick={() => {
+                            setSelectedDateKey(item.dateKey);
+                            setActiveTab('today');
+                          }}
+                          className="p-4 rounded-2xl border border-stone-200 dark:border-zinc-800 text-left hover:border-[#1E3A5F] cursor-pointer"
+                        >
+                          <div className="font-mono-num text-xs font-bold text-[#1E3A5F] dark:text-blue-400">
+                            {item.dateKey}
+                          </div>
+                          <div className="text-sm font-semibold mt-1 truncate">
+                            {item.title || t.openDay}
+                          </div>
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'history' && (
+                <div className="space-y-4">
+                  <div className="rounded-3xl bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 p-5 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-display text-xl sm:text-2xl font-bold">{t.historyHeading}</h2>
+                    </div>
+                    <div className="flex flex-wrap gap-2 ml-auto">
+                      <button
+                        type="button"
+                        onClick={() => exportTimelineWhatsApp(timelineEntries)}
+                        className="min-h-[42px] px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <SvgIcon name="share-2" className="w-3.5 h-3.5" />
+                        <span>{t.exportWhatsApp}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => exportTimelineFile(timelineEntries)}
+                        className="min-h-[42px] px-4 rounded-full bg-[#1E3A5F] hover:bg-[#162D4B] text-white dark:bg-[#3B82F6] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <SvgIcon name="download" className="w-3.5 h-3.5" />
+                        <span>{t.shareAllDays}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t.searchPlaceholder}
+                    className="w-full min-h-[46px] rounded-full bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 px-5 text-sm focus:outline-none"
+                  />
+
+                  {timelineEntries.length === 0 ? (
+                    <p className="text-sm text-zinc-500 text-center py-8">{t.noHistoryResults}</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {timelineEntries.map((item) => {
+                        const d = formatDisplayDate(item.dateKey, lang);
+                        return (
+                          <div
+                            key={item.dateKey}
+                            className="rounded-3xl bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 p-5 space-y-2.5"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                <div className="text-xs font-mono-num text-zinc-500">
+                                  {item.dateKey} · {d.weekday} {item.location ? `· ${item.location}` : ''}
+                                </div>
+                                <h3 className="font-display text-lg font-bold">
+                                  {item.title || `${d.dayNumber} ${d.monthName} ${d.year}`}
+                                </h3>
+                              </div>
+                              <div className="flex gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => exportTimelineWhatsApp([item])}
+                                  className="min-h-[36px] px-3.5 rounded-full bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
+                                >
+                                  WhatsApp
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => exportTimelineFile([item], `timeline-${item.dateKey}.txt`)}
+                                  className="min-h-[36px] px-3.5 rounded-full bg-[#1E3A5F] text-white dark:bg-[#3B82F6] text-xs font-semibold cursor-pointer"
+                                >
+                                  Save
+                                </button>
+                              </div>
+                            </div>
+                            {item.content && (
+                              <p className="text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-line">
+                                {item.content}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'meetings' && (
+                <div className="space-y-5">
+                  <div className="rounded-3xl bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 p-5 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-display text-xl sm:text-2xl font-bold">{t.meetingsHeading}</h2>
+                      <p className="text-xs text-zinc-500 mt-1">{t.meetingsSub}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => shareToWhatsAppDirect(buildMeetingExportText(meetings))}
+                        className="min-h-[42px] px-4 rounded-full bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <SvgIcon name="share-2" className="w-3.5 h-3.5" />
+                        <span>{t.exportWhatsApp}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          triggerBrowserDownload(
+                            buildMeetingExportText(meetings),
+                            'meeting-minutes.txt',
+                            'text/plain;charset=utf-8'
+                          )
+                        }
+                        className="min-h-[42px] px-4 rounded-full bg-[#1E3A5F] text-white dark:bg-[#3B82F6] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <SvgIcon name="download" className="w-3.5 h-3.5" />
+                        <span>{t.exportSave}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <form
+                    onSubmit={handleCreateMeeting}
+                    className="rounded-3xl bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 p-5 space-y-3"
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                      <input
+                        type="date"
+                        value={mDate}
+                        onChange={(e) => setMDate(e.target.value)}
+                        className="sm:col-span-3 min-h-[42px] rounded-xl border border-stone-300 dark:border-zinc-700 bg-transparent px-3 text-xs font-mono-num"
+                      />
+                      <input
+                        type="text"
+                        value={mTitle}
+                        onChange={(e) => setMTitle(e.target.value)}
+                        placeholder={t.meetingTitlePlaceholder}
+                        className="sm:col-span-5 min-h-[42px] rounded-xl border border-stone-300 dark:border-zinc-700 bg-transparent px-3 text-xs font-semibold"
+                      />
+                      <input
+                        type="text"
+                        value={mAttendees}
+                        onChange={(e) => setMAttendees(e.target.value)}
+                        placeholder={t.meetingAttendeesPlaceholder}
+                        className="sm:col-span-4 min-h-[42px] rounded-xl border border-stone-300 dark:border-zinc-700 bg-transparent px-3 text-xs"
+                      />
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={mNotes}
+                      onChange={(e) => setMNotes(e.target.value)}
+                      placeholder={t.meetingNotesPlaceholder}
+                      className="w-full rounded-xl border border-stone-300 dark:border-zinc-700 bg-transparent p-3 text-xs sm:text-sm focus:outline-none"
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        className="min-h-[42px] px-5 rounded-full bg-[#1E3A5F] text-white dark:bg-[#3B82F6] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <SvgIcon name="plus" className="w-4 h-4" />
+                        <span>{t.addMeetingBtn}</span>
+                      </button>
+                    </div>
+                  </form>
+
+                  {meetings.length === 0 ? (
+                    <p className="text-sm text-zinc-500 text-center py-8">{t.noMeetings}</p>
+                  ) : (
+                    <div className="space-y-4">
+                      {meetings.map((meet) => {
+                        const draft = fuInputs[meet.id] || { text: '', owner: '', dueDate: getTodayKey() };
+                        return (
+                          <div
+                            key={meet.id}
+                            className="rounded-3xl bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 p-5 space-y-4"
+                          >
+                            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-stone-100 dark:border-zinc-800 pb-3">
+                              <div>
+                                <div className="text-xs font-mono-num text-[#1E3A5F] dark:text-blue-400 font-bold">
+                                  {meet.date} {meet.attendees ? `· 👥 ${meet.attendees}` : ''}
+                                </div>
+                                <h3 className="font-display text-lg font-bold mt-0.5">{meet.title}</h3>
+                              </div>
+                              <div className="flex gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => shareToWhatsAppDirect(buildMeetingExportText([meet]))}
+                                  className="min-h-[34px] px-3 rounded-full bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
+                                >
+                                  WhatsApp
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setMeetings((prev) => prev.filter((x) => x.id !== meet.id))}
+                                  className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-full text-zinc-400 hover:text-red-600 cursor-pointer"
+                                >
+                                  <SvgIcon name="trash-2" className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {meet.notes && (
+                              <p className="text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-line">
+                                {meet.notes}
+                              </p>
+                            )}
+
+                            <div className="rounded-2xl bg-[#FAF9F6] dark:bg-[#111318] border border-stone-200 dark:border-zinc-800 p-3.5 space-y-3">
+                              <div className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                                Follow-Up Action Items ({(meet.followUps || []).length})
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                <input
+                                  type="text"
+                                  value={draft.text || ''}
+                                  onChange={(e) =>
+                                    setFuInputs((prev) => ({
+                                      ...prev,
+                                      [meet.id]: { ...draft, text: e.target.value },
+                                    }))
+                                  }
+                                  placeholder={t.followUpPlaceholder}
+                                  className="sm:col-span-5 min-h-[38px] rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 text-xs"
+                                />
+                                <input
+                                  type="text"
+                                  value={draft.owner || ''}
+                                  onChange={(e) =>
+                                    setFuInputs((prev) => ({
+                                      ...prev,
+                                      [meet.id]: { ...draft, owner: e.target.value },
+                                    }))
+                                  }
+                                  placeholder={t.followUpOwnerPlaceholder}
+                                  className="sm:col-span-3 min-h-[38px] rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 text-xs"
+                                />
+                                <input
+                                  type="date"
+                                  value={draft.dueDate || getTodayKey()}
+                                  onChange={(e) =>
+                                    setFuInputs((prev) => ({
+                                      ...prev,
+                                      [meet.id]: { ...draft, dueDate: e.target.value },
+                                    }))
+                                  }
+                                  className="sm:col-span-2 min-h-[38px] rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 text-xs font-mono-num"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => handleAddFollowUp(meet.id)}
+                                  className="sm:col-span-2 min-h-[38px] rounded-full bg-[#1E3A5F] text-white dark:bg-[#3B82F6] text-xs font-bold cursor-pointer"
+                                >
+                                  {t.addFollowUpBtn}
+                                </button>
+                              </div>
+
+                              {(meet.followUps || []).length > 0 && (
+                                <ul className="divide-y divide-stone-200 dark:divide-zinc-800">
+                                  {meet.followUps.map((fu) => (
+                                    <li
+                                      key={fu.id}
+                                      className="py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                                    >
+                                      <div>
+                                        <span className={fu.status === 'Completed' ? 'line-through text-zinc-400' : 'font-medium'}>
+                                          {fu.text}
+                                        </span>
+                                        <span className="text-zinc-500 ml-2 font-mono-num">
+                                          {fu.owner ? `(@${fu.owner})` : ''} {fu.dueDate ? `· Due: ${fu.dueDate}` : ''}
+                                        </span>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => cycleFollowUpStatus(meet.id, fu.id)}
+                                        className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
+                                          fu.status === 'Completed'
+                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                                            : fu.status === 'In Progress'
+                                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
+                                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                                        }`}
+                                      >
+                                        {fu.status}
+                                      </button>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'expenses' && (
+                <div className="space-y-4">
+                  <div className="rounded-3xl bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 p-5 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-display text-xl sm:text-2xl font-bold">{t.expensesHeading}</h2>
+                      <p className="text-xs text-zinc-500 mt-1">
+                        {t.totalExpensesLabel}:{' '}
+                        <strong className="font-mono-num text-[#1E3A5F] dark:text-blue-400">
+                          {formatCurrencyAmount(totalExpenseAll)}
+                        </strong>
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => exportExpensesWhatsApp(visibleExpenseGroups)}
+                        className="min-h-[42px] px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <SvgIcon name="share-2" className="w-3.5 h-3.5" />
+                        <span>{t.exportWhatsApp}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => exportExpensesFile(visibleExpenseGroups)}
+                        className="min-h-[42px] px-4 rounded-full bg-[#1E3A5F] text-white dark:bg-[#3B82F6] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <SvgIcon name="download" className="w-3.5 h-3.5" />
+                        <span>{t.exportSave}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <form
+                    onSubmit={handleAddExpense}
+                    className="rounded-3xl bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 p-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5"
+                  >
+                    <input
+                      type="date"
+                      value={newExpDate}
+                      onChange={(e) => setNewExpDate(e.target.value)}
+                      className="sm:col-span-3 min-h-[42px] rounded-xl border border-stone-300 dark:border-zinc-700 bg-transparent px-3 text-xs font-mono-num"
+                    />
+                    <input
+                      type="text"
+                      value={newExpDesc}
+                      onChange={(e) => setNewExpDesc(e.target.value)}
+                      placeholder={t.expenseDescPlaceholder}
+                      className="sm:col-span-5 min-h-[42px] rounded-xl border border-stone-300 dark:border-zinc-700 bg-transparent px-3 text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={newExpAmt}
+                      onChange={(e) => setNewExpAmt(e.target.value)}
+                      placeholder={t.expenseAmountPlaceholder}
+                      className="sm:col-span-2 min-h-[42px] rounded-xl border border-stone-300 dark:border-zinc-700 bg-transparent px-3 text-xs font-mono-num"
+                    />
+                    <button
+                      type="submit"
+                      className="sm:col-span-2 min-h-[42px] rounded-full bg-[#1E3A5F] text-white dark:bg-[#3B82F6] text-xs font-bold cursor-pointer"
+                    >
+                      {t.addExpenseBtn}
+                    </button>
+                  </form>
+
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar">
+                    <button
+                      type="button"
+                      onClick={() => setExpenseFilterDay('ALL')}
+                      className={`min-h-[36px] px-4 rounded-full text-xs font-bold cursor-pointer ${
+                        expenseFilterDay === 'ALL'
+                          ? 'bg-[#1E3A5F] text-white dark:bg-[#3B82F6]'
+                          : 'bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800'
+                      }`}
+                    >
+                      {t.allExpenseDays}
+                    </button>
+                    {expenseGroups.map((g) => (
+                      <button
+                        key={g.dateKey}
+                        type="button"
+                        onClick={() => setExpenseFilterDay(g.dateKey)}
+                        className={`min-h-[36px] px-4 rounded-full text-xs font-mono-num font-bold cursor-pointer ${
+                          expenseFilterDay === g.dateKey
+                            ? 'bg-[#1E3A5F] text-white dark:bg-[#3B82F6]'
+                            : 'bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800'
+                        }`}
+                      >
+                        {g.dateKey} ({formatCurrencyAmount(g.total)})
+                      </button>
+                    ))}
+                  </div>
+
+                  {visibleExpenseGroups.length === 0 ? (
+                    <p className="text-sm text-zinc-500 text-center py-8">{t.noExpensesLogged}</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {visibleExpenseGroups.map((g) => (
+                        <div
+                          key={g.dateKey}
+                          className="rounded-3xl bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 p-5 space-y-2"
+                        >
+                          <div className="flex items-center justify-between border-b border-stone-100 dark:border-zinc-800 pb-2">
+                            <span className="font-mono-num text-sm font-bold">{g.dateKey}</span>
+                            <span className="font-mono-num text-sm font-bold text-[#1E3A5F] dark:text-blue-400">
+                              {t.dailyExpenseTotalLabel}: {formatCurrencyAmount(g.total)}
+                            </span>
+                          </div>
+                          <ul className="divide-y divide-stone-100 dark:divide-zinc-800">
+                            {g.items.map((m) => (
+                              <li key={m.id} className="py-2 flex items-center justify-between text-xs">
+                                <span>
+                                  <strong className="font-mono-num">[{m.time}]</strong> {m.text}
+                                </span>
+                                <span className="font-mono-num font-bold">{m.amount || '0'}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'memory' && (
+                <div className="rounded-3xl bg-white dark:bg-[#181B21] border border-stone-200 dark:border-zinc-800 p-6 space-y-5">
+                  <div>
+                    <h2 className="font-display text-2xl font-bold">{t.memoryHeading}</h2>
+                    <p className="text-sm text-zinc-500 mt-1">{t.memorySub}</p>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#FAF9F6] dark:bg-[#111318] border border-stone-200 dark:border-zinc-800 p-4 space-y-3">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
+                      {t.storageTargetLabel}
+                    </label>
+
+                    <select
+                      value={storagePath}
+                      onChange={(e) => {
+                        setStoragePath(e.target.value);
+                        localStorage.setItem(LS_STORAGE_PATH_KEY, e.target.value);
+                        setStatusBanner(`${t.storageSavedLocationLabel}: ${e.target.value}`);
+                      }}
+                      className="w-full min-h-[44px] rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 text-sm font-medium"
+                    >
+                      {STORAGE_LOCATIONS.map((loc) => (
+                        <option key={loc.id} value={loc.path}>
+                          {loc.labelMl}
+                        </option>
+                      ))}
+                    </select>
+
+                    <div className="rounded-xl bg-stone-200/80 dark:bg-zinc-800 px-4 py-3 text-xs font-mono-num flex items-center gap-2">
+                      <SvgIcon name="folder" className="w-4 h-4 text-[#1E3A5F] dark:text-blue-400 shrink-0" />
+                      <span>
+                        <strong>{t.storageSavedLocationLabel}:</strong> {storagePath}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const json = JSON.stringify(
+                          { exportedAt: new Date().toISOString(), storagePath, entries, meetings },
+                          null,
+                          2
+                        );
+                        triggerBrowserDownload(json, 'dinacharyam-hfs-backup.json', 'application/json');
+                        setStatusBanner(`dinacharyam-hfs-backup.json → ${storagePath}`);
+                      }}
+                      className="min-h-[44px] px-5 rounded-full bg-[#1E3A5F] text-white dark:bg-[#3B82F6] text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
+                    >
+                      <SvgIcon name="download" className="w-4 h-4" />
+                      <span>{t.saveBackupBtn}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </main>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
