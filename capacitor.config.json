@@ -1,7 +1,8 @@
 {
-  "appId": "com.dinacharyam.diary",
-  "appName": "Dinacharyam",
+  "appId": "com.hfs.dinacharyam",
+  "appName": "ദിനചര്യം",
   "webDir": "www",
+  "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https"
   }
