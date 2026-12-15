@@ -1,15 +1,16 @@
 {
-  "name": "dinacharyam-diary",
+  "name": "hfs-dinacharyam",
   "version": "1.0.0",
-  "description": "Dinacharyam Daily Diary Android App",
+  "description": "ദിനചര്യം · Daily Diary & Meeting Minutes (HFS)",
+  "private": true,
   "scripts": {
-    "build": "echo 'Static HTML ready'"
+    "build": "echo 'Static www ready'"
   },
   "dependencies": {
-    "@capacitor/android": "^7.0.0",
-    "@capacitor/core": "^7.0.0"
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^6.1.2"
   }
 }
