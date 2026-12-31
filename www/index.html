@@ -7,8 +7,8 @@
 <title>HFS Daily Diary, Notebook & Deadline Follow-Up</title>
 <style>
   :root {
-    --diary-paper: rgba(254, 250, 240, 0.80);
-    --diary-paper-strong: rgba(255, 252, 245, 0.94);
+    --diary-paper: #f4ebd0;
+    --diary-paper-strong: #f8f1dd;
     --glass-surface: rgba(255, 255, 255, 0.56);
     --glass-border: rgba(255, 255, 255, 0.84);
     --glass-shadow: 0 16px 36px rgba(15, 23, 42, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.92);
@@ -23,9 +23,9 @@
     --accent-rose: #e11d48;
     --accent-emerald: #059669;
     --spine-shadow: rgba(15, 23, 42, 0.14);
-    --bg-a: #e6f4f1;
-    --bg-b: #eef2ff;
-    --bg-c: #fdf4ff;
+    --bg-a: #e8dec8;
+    --bg-b: #dfd3b8;
+    --bg-c: #ebe2cd;
   }
 
   body.dark-theme {
@@ -61,10 +61,10 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Malayalam", sans-serif;
     color: var(--ink-primary);
     background:
-      radial-gradient(circle at 15% 12%, var(--bg-a) 0%, transparent 50%),
-      radial-gradient(circle at 85% 20%, var(--bg-b) 0%, transparent 52%),
-      radial-gradient(circle at 50% 90%, var(--bg-c) 0%, transparent 55%),
-      #e8eef2;
+      radial-gradient(circle at 15% 12%, #f4f7f9 0%, transparent 55%),
+      radial-gradient(circle at 85% 20%, #f8fafc 0%, transparent 55%),
+      radial-gradient(circle at 50% 90%, #eef2f6 0%, transparent 60%),
+      #f3f5f8;
     background-attachment: fixed;
     padding-bottom: 94px;
     overflow-x: hidden;
@@ -201,69 +201,108 @@
   }
   .day-pill.active .entry-dot { background: #ffffff; }
 
-  .book-stage {
-    position: relative;
-    perspective: 1800px;
-    transform-style: preserve-3d;
-  }
 
   .diary-sheet {
     position: relative;
-    background: var(--diary-paper);
-    backdrop-filter: blur(24px) saturate(165%);
-    -webkit-backdrop-filter: blur(24px) saturate(165%);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
-    border-radius: 22px;
-    padding: 18px 18px 20px 26px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    border-radius: 20px;
+    padding: 20px 18px 24px 22px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
     overflow: hidden;
-    transform-origin: left center;
-    backface-visibility: hidden;
-    will-change: transform, box-shadow;
+  }
+  #diarySheet, #nbSheet {
+    background: linear-gradient(90deg, rgba(160, 130, 90, 0.18) 0%, rgba(248, 241, 221, 0.97) 5%, #f4ebd0 50%, #efe4c6 100%);
+    border: 1px solid rgba(160, 130, 90, 0.38);
+    border-radius: 6px 20px 20px 6px;
+    box-shadow: -3px 0 0 #dfd2b5, -6px 0 0 #cbbba0, 0 12px 30px rgba(60, 45, 25, 0.16);
+  }
+  .diary-sheet.no-spine {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
   }
 
-  .diary-sheet.no-spine { padding: 18px; }
-  .diary-sheet.no-spine::after { display: none; }
-
-  .diary-sheet::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 14px;
-    background: linear-gradient(to right, var(--spine-shadow), transparent);
-    pointer-events: none;
-    opacity: 0.55;
+  .book-stage {
+    position: relative;
+    perspective: 2200px;
+    transform-style: preserve-3d;
   }
 
-  .diary-sheet.flip-next { animation: turnPageNext 0.5s cubic-bezier(0.25, 0.85, 0.35, 1) forwards; }
-  .diary-sheet.flip-prev { animation: turnPagePrev 0.5s cubic-bezier(0.25, 0.85, 0.35, 1) forwards; }
-
-  .page-fold-shadow {
+  .page-curl-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent 0%, rgba(15, 23, 42, 0.14) 55%, rgba(255, 255, 255, 0.36) 82%, rgba(15, 23, 42, 0.12) 100%);
-    opacity: 0;
+    border-radius: 6px 20px 20px 6px;
     pointer-events: none;
-    z-index: 15;
-    transition: opacity 0.25s ease;
+    z-index: 30;
+    opacity: 0;
+    overflow: hidden;
   }
-  .diary-sheet.flip-next .page-fold-shadow,
-  .diary-sheet.flip-prev .page-fold-shadow { opacity: 1; }
 
-  @keyframes turnPageNext {
-    0% { transform: rotateY(0deg) scale(1); }
-    45% { transform: rotateY(-56deg) translateX(-8px) scale(0.99); }
-    50% { transform: rotateY(-84deg) scale(0.985); }
-    55% { transform: rotateY(46deg) scale(0.99); }
-    100% { transform: rotateY(0deg) scale(1); }
+  .page-curl-overlay::before {
+    content: "";
+    position: absolute;
+    top: -15%;
+    bottom: -15%;
+    width: 65%;
+    background: linear-gradient(
+      90deg,
+      rgba(60, 42, 20, 0.0) 0%,
+      rgba(60, 42, 20, 0.18) 28%,
+      rgba(255, 250, 235, 0.88) 48%,
+      rgba(232, 218, 190, 0.96) 60%,
+      rgba(60, 42, 20, 0.28) 78%,
+      rgba(60, 42, 20, 0.0) 100%
+    );
+    box-shadow: -18px 0 38px rgba(60, 42, 20, 0.22), 14px 0 30px rgba(60, 42, 20, 0.14);
+    transform: translateX(130%) skewX(-16deg);
   }
-  @keyframes turnPagePrev {
-    0% { transform: rotateY(0deg) scale(1); }
-    45% { transform: rotateY(-44deg) scale(0.99); }
-    52% { transform: rotateY(-76deg) scale(0.985); }
-    100% { transform: rotateY(0deg) scale(1); }
+
+  .diary-sheet.flip-next {
+    transform-origin: left center;
+    animation: softFoldNext 0.72s cubic-bezier(0.25, 0.90, 0.35, 1) forwards;
+  }
+  .diary-sheet.flip-prev {
+    transform-origin: left center;
+    animation: softFoldPrev 0.72s cubic-bezier(0.25, 0.90, 0.35, 1) forwards;
+  }
+
+  .diary-sheet.flip-next .page-curl-overlay,
+  .diary-sheet.flip-prev .page-curl-overlay { opacity: 1; }
+
+  .diary-sheet.flip-next .page-curl-overlay::before {
+    animation: softCurlSweepNext 0.72s cubic-bezier(0.25, 0.90, 0.35, 1) forwards;
+  }
+  .diary-sheet.flip-prev .page-curl-overlay::before {
+    animation: softCurlSweepPrev 0.72s cubic-bezier(0.25, 0.90, 0.35, 1) forwards;
+  }
+
+  @keyframes softFoldNext {
+    0%   { transform: rotateY(0deg) skewY(0deg) scaleX(1); filter: brightness(1); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+    28%  { transform: rotateY(-24deg) skewY(-2.5deg) scaleX(0.95); filter: brightness(0.96); clip-path: polygon(0 0, 92% 0, 100% 100%, 0 100%); }
+    50%  { transform: rotateY(-62deg) skewY(-4deg) scaleX(0.86); filter: brightness(0.88); clip-path: polygon(0 0, 74% 0, 88% 100%, 0 100%); }
+    55%  { transform: rotateY(-58deg) skewY(2deg) scaleX(0.88); filter: brightness(0.94); clip-path: polygon(0 0, 82% 0, 95% 100%, 0 100%); }
+    100% { transform: rotateY(0deg) skewY(0deg) scaleX(1); filter: brightness(1); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  }
+
+  @keyframes softFoldPrev {
+    0%   { transform: rotateY(0deg) skewY(0deg) scaleX(1); filter: brightness(1); }
+    35%  { transform: rotateY(32deg) skewY(2.2deg) scaleX(0.93); filter: brightness(0.94); }
+    55%  { transform: rotateY(54deg) skewY(3.2deg) scaleX(0.88); filter: brightness(0.90); }
+    100% { transform: rotateY(0deg) skewY(0deg) scaleX(1); filter: brightness(1); }
+  }
+
+  @keyframes softCurlSweepNext {
+    0%   { left: 95%; transform: skewX(-18deg) scaleX(0.45); opacity: 0.1; }
+    32%  { left: 48%; transform: skewX(-22deg) scaleX(1.1); opacity: 0.95; }
+    55%  { left: 10%; transform: skewX(-14deg) scaleX(1.2); opacity: 1; }
+    100% { left: -68%; transform: skewX(10deg) scaleX(0.5); opacity: 0; }
+  }
+
+  @keyframes softCurlSweepPrev {
+    0%   { left: -60%; transform: skewX(18deg) scaleX(0.45); opacity: 0.1; }
+    45%  { left: 26%; transform: skewX(20deg) scaleX(1.15); opacity: 1; }
+    100% { left: 105%; transform: skewX(-12deg) scaleX(0.5); opacity: 0; }
   }
 
   .corner-peel {
@@ -292,6 +331,107 @@
   }
   .bookmark-ribbon.amber { background: var(--accent-amber); }
   .bookmark-ribbon.indigo { background: var(--accent-indigo); }
+
+  /* Classic Journal Date Header ONLY for #diarySheet */
+  .journal-today-badge {
+    position: absolute;
+    top: 0;
+    right: 22px;
+    background: #173459;
+    color: #ffffff;
+    border: none;
+    border-radius: 0 0 12px 12px;
+    padding: 8px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(23, 52, 89, 0.25);
+    cursor: pointer;
+    z-index: 10;
+    line-height: 1.1;
+  }
+  body.dark-theme .journal-today-badge {
+    background: #0f766e;
+  }
+  .journal-date-header {
+    padding: 2px 68px 12px 2px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+  }
+  body.dark-theme .journal-date-header {
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+  }
+  .journal-date-top {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .journal-day-num {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.85rem;
+    font-weight: 800;
+    line-height: 0.95;
+    color: #173459;
+    letter-spacing: -0.02em;
+  }
+  body.dark-theme .journal-day-num {
+    color: #60a5fa;
+  }
+  .journal-month-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .journal-month-year {
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #1e293b;
+  }
+  body.dark-theme .journal-month-year {
+    color: #f1f5f9;
+  }
+  .journal-weekday-row {
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+  .journal-weekday-row .rel-label {
+    color: #173459;
+    font-weight: 600;
+  }
+  body.dark-theme .journal-weekday-row .rel-label {
+    color: #93c5fd;
+  }
+  .journal-meta-lines {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+  .journal-meta-sync-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+    flex-wrap: wrap;
+  }
+  .journal-gmail-status {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.80rem;
+    font-weight: 600;
+    color: #059669;
+    cursor: pointer;
+  }
+  .journal-gmail-status.disconnected {
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
 
   .diary-meta {
     display: flex;
@@ -332,16 +472,48 @@
 
   .diary-textarea {
     width: 100%;
-    min-height: 190px;
+    min-height: 380px;
+    height: 440px;
     line-height: 31px;
     border: none;
     background: transparent;
     color: var(--ink-primary);
     font-size: 0.95rem;
     font-family: inherit;
-    padding: 0 4px;
-    resize: vertical;
+    padding: 0 6px 26px 4px;
+    resize: both;
+    overflow: auto;
     outline: none;
+    display: block;
+  }
+
+  /* Custom bottom-right drag handle so resizing works on both Desktop & Mobile/Touch */
+  .ruled-journal {
+    position: relative;
+    padding-bottom: 18px;
+  }
+  .resize-grip {
+    position: absolute;
+    right: 4px;
+    bottom: 2px;
+    width: 28px;
+    height: 28px;
+    cursor: nwse-resize;
+    touch-action: none;
+    z-index: 15;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 4px;
+    user-select: none;
+  }
+  .resize-grip::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-right: 2.5px solid rgba(15, 118, 110, 0.55);
+    border-bottom: 2.5px solid rgba(15, 118, 110, 0.55);
+    background: linear-gradient(135deg, transparent 45%, rgba(15, 118, 110, 0.25) 46%, rgba(15, 118, 110, 0.25) 56%, transparent 57%, transparent 72%, rgba(15, 118, 110, 0.35) 73%, rgba(15, 118, 110, 0.35) 83%, transparent 84%);
   }
 
   .section-box {
@@ -544,11 +716,17 @@
     font-size: 0.72rem;
     font-weight: 600;
     cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
   }
   .tab-btn.active {
-    background: var(--diary-paper-strong);
-    color: var(--accent-teal);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    background: rgba(120, 86, 48, 0.16);
+    color: #5c3d1e;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(92, 61, 30, 0.12);
+  }
+  body.dark-theme .tab-btn.active {
+    background: rgba(59, 130, 246, 0.24);
+    color: #60a5fa;
   }
 
   .popup-backdrop {
@@ -627,15 +805,29 @@
 
       <div class="book-stage" id="bookStage">
         <article class="diary-sheet" id="diarySheet">
+          <div class="page-curl-overlay"></div>
           <div class="page-fold-shadow"></div>
-          <div class="bookmark-ribbon"></div>
+          <button type="button" class="journal-today-badge" id="todayBookmarkBtn" title="Jump to Today">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+            <span>Today</span>
+          </button>
           <div class="corner-peel" id="cornerPeel" title="Flip Page"></div>
 
-          <div class="diary-meta">
-            <strong id="dateHeading"></strong>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <button type="button" class="btn-soft" id="exportDayIcsBtn" style="padding:3px 8px; font-size:0.7rem;">📅 .ics</button>
-              <span id="saveStatus">Saved · 0 words</span>
+          <div class="journal-date-header">
+            <div class="journal-date-top">
+              <div class="journal-day-num" id="journalDayNum">31</div>
+              <div class="journal-month-col">
+                <div class="journal-month-year" id="journalMonthYear">DECEMBER 2026</div>
+                <div class="journal-weekday-row" id="journalWeekdayRow">Thursday <span class="rel-label">· Today</span></div>
+              </div>
+            </div>
+            <div class="journal-meta-lines">
+              <div id="journalDayOfYear">Day 365 / 365</div>
+              <div id="saveStatus">0 words · Saved in phone memory</div>
+              <div class="journal-meta-sync-row">
+                <span class="journal-gmail-status" id="journalGmailStatus" title="Open Memory & Gmail Sync">Synced to Gmail ID</span>
+                <button type="button" class="btn-soft" id="exportDayIcsBtn" style="padding:3px 8px; font-size:0.7rem;">📅 .ics</button>
+              </div>
             </div>
           </div>
 
@@ -643,11 +835,7 @@
 
           <div class="ruled-journal">
             <textarea class="diary-textarea" id="entryContent" placeholder="ഇന്നത്തെ ഡയറി കുറിപ്പുകൾ ഇവിടെ എഴുതാം... (Swipe or tap corner to flip page)"></textarea>
-          </div>
-
-          <div class="section-box">
-            <label class="section-label" id="t_lblLocation">📍 സ്ഥലം / Location</label>
-            <input type="text" class="diary-input" id="entryLocation" placeholder="Dubai / Kochi..." />
+            <div class="resize-grip" data-target="entryContent" title="വലിച്ച് സൈസ് കൂട്ടുക / Drag to resize"></div>
           </div>
 
           <div class="section-box">
@@ -710,6 +898,7 @@
 
       <div class="book-stage" id="nbBookStage">
         <article class="diary-sheet" id="nbSheet">
+          <div class="page-curl-overlay"></div>
           <div class="page-fold-shadow"></div>
           <div class="bookmark-ribbon amber"></div>
           <div class="corner-peel" id="nbCornerPeel" title="Flip Notebook Page"></div>
@@ -755,6 +944,7 @@
 
           <div class="ruled-journal">
             <textarea class="diary-textarea" id="nbContent" placeholder="നോട്ട്ബുക്കിൽ എഴുതാം... (Swipe left/right or tap corner to flip)"></textarea>
+            <div class="resize-grip" data-target="nbContent" title="വലിച്ച് സൈസ് കൂട്ടുക / Drag to resize"></div>
           </div>
         </article>
       </div>
@@ -1031,7 +1221,7 @@
   </section>
 </div>
 
-<nav class="bottom-bar liquid-glass">
+<nav class="bottom-bar liquid-glass" id="bottomBar">
   <button type="button" class="tab-btn active" data-view="today" id="nav_today">📖 ഇന്ന്</button>
   <button type="button" class="tab-btn" data-view="calendar" id="nav_calendar">📅 കലണ്ടർ</button>
   <button type="button" class="tab-btn" data-view="history" id="nav_history">🔍 ഓർമ്മകൾ</button>
@@ -1324,19 +1514,53 @@
     sheet.classList.remove("flip-next", "flip-prev");
     void sheet.offsetWidth;
     sheet.classList.add(direction === "next" ? "flip-next" : "flip-prev");
-    setTimeout(() => { app.date = nextDate; renderDiary(); renderStrip(); }, 230);
-    setTimeout(() => { sheet.classList.remove("flip-next", "flip-prev"); app.flipping = false; }, 510);
+    setTimeout(() => { app.date = nextDate; renderDiary(); renderStrip(); }, 360);
+    setTimeout(() => { sheet.classList.remove("flip-next", "flip-prev"); app.flipping = false; }, 740);
   }
 
   function renderDiary() {
     const p = getPage(app.date);
-    document.getElementById("dateHeading").textContent = `📅 ${app.date}`;
+    const [yy, mm, dd] = app.date.split("-").map(Number);
+    const curDt = new Date(yy, mm - 1, dd);
+    const dayNumStr = String(dd).padStart(2, "0");
+    const monthYearStr = curDt.toLocaleDateString("en-US", { month: "long", year: "numeric" }).toUpperCase();
+    const weekdayStr = curDt.toLocaleDateString("en-US", { weekday: "long" });
+
+    const tKey = todayKey();
+    let relLabel = "";
+    if (app.date === tKey) relLabel = "Today";
+    else if (app.date === addDays(tKey, 1)) relLabel = "Tomorrow";
+    else if (app.date === addDays(tKey, -1)) relLabel = "Yesterday";
+
+    const startOfYear = new Date(yy, 0, 0);
+    const dayOfYear = Math.floor((curDt - startOfYear) / 86400000);
+    const isLeap = (yy % 4 === 0 && yy % 100 !== 0) || (yy % 400 === 0);
+    const totalDaysInYear = isLeap ? 366 : 365;
+
+    document.getElementById("journalDayNum").textContent = dayNumStr;
+    document.getElementById("journalMonthYear").textContent = monthYearStr;
+    document.getElementById("journalWeekdayRow").innerHTML = relLabel
+      ? `${weekdayStr} <span class="rel-label">· ${relLabel}</span>`
+      : weekdayStr;
+    document.getElementById("journalDayOfYear").textContent = `Day ${dayOfYear} / ${totalDaysInYear}`;
+
+    const gEl = document.getElementById("journalGmailStatus");
+    if (gEl) {
+      if (app.gmailId) {
+        gEl.textContent = "Synced to Gmail ID";
+        gEl.classList.remove("disconnected");
+      } else {
+        gEl.textContent = "Connect Gmail ID";
+        gEl.classList.add("disconnected");
+      }
+    }
+
     document.getElementById("entryTitle").value = p.title || "";
     document.getElementById("entryContent").value = p.content || "";
-    document.getElementById("entryLocation").value = p.location || "";
+    const locEl = document.getElementById("entryLocation"); if (locEl) locEl.value = p.location || "";
     document.getElementById("entryHighlight").value = p.highlight || "";
     const words = (p.content || "").trim() ? (p.content || "").trim().split(/\s+/).length : 0;
-    document.getElementById("saveStatus").textContent = `Saved · ${words} words`;
+    document.getElementById("saveStatus").textContent = `${words} words · Saved in phone memory`;
 
     const syncedBox = document.getElementById("diarySyncedFollowupsBox");
     const syncedList = document.getElementById("diarySyncedFollowups");
@@ -1431,14 +1655,26 @@
   }
 
   function flipNotebook(idx, dir = "next") {
-    if (idx < 0 || idx >= app.notebook.length || idx === app.nbIndex || app.flipping) return;
+    if (app.flipping) {
+      // Safety unlock if a previous flip got stuck
+      const s = document.getElementById("nbSheet");
+      if (s) s.classList.remove("flip-next", "flip-prev");
+      app.flipping = false;
+    }
+    if (idx < 0 || idx >= app.notebook.length || idx === app.nbIndex) return;
     app.flipping = true;
     const sheet = document.getElementById("nbSheet");
     sheet.classList.remove("flip-next", "flip-prev");
     void sheet.offsetWidth;
     sheet.classList.add(dir === "next" ? "flip-next" : "flip-prev");
-    setTimeout(() => { app.nbIndex = idx; renderNotebook(); }, 230);
-    setTimeout(() => { sheet.classList.remove("flip-next", "flip-prev"); app.flipping = false; }, 510);
+    setTimeout(() => {
+      app.nbIndex = idx;
+      renderNotebook();
+    }, 320);
+    setTimeout(() => {
+      sheet.classList.remove("flip-next", "flip-prev");
+      app.flipping = false;
+    }, 760);
   }
 
   function isTaskOverdue(t) {
@@ -1838,14 +2074,24 @@
   document.querySelectorAll(".mode-card").forEach((c) => c.addEventListener("click", () => switchMode(c.dataset.mode)));
   document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => openView(b.dataset.view)));
 
-  ["entryTitle", "entryContent", "entryLocation", "entryHighlight"].forEach((id) => {
+  document.getElementById("todayBookmarkBtn").addEventListener("click", () => {
+    const tk = todayKey();
+    if (app.date !== tk) flipToDate(tk, tk > app.date ? "next" : "prev");
+  });
+  document.getElementById("journalGmailStatus").addEventListener("click", () => {
+    openView("memory");
+  });
+
+  ["entryTitle", "entryContent", "entryHighlight"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
       const p = getPage(app.date);
       p.title = document.getElementById("entryTitle").value;
       p.content = document.getElementById("entryContent").value;
-      p.location = document.getElementById("entryLocation").value;
+      const locInput = document.getElementById("entryLocation"); if (locInput) p.location = locInput.value;
       p.highlight = document.getElementById("entryHighlight").value;
       p.updatedAt = new Date().toISOString();
+      const words = (p.content || "").trim() ? (p.content || "").trim().split(/\s+/).length : 0;
+      document.getElementById("saveStatus").textContent = `${words} words · Saved in phone memory`;
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => { saveEntry(app.date, p); updateModeCounts(); }, 200);
     });
@@ -1913,7 +2159,23 @@
   });
   document.getElementById("nbCornerPeel").addEventListener("click", () => flipNotebook(app.nbIndex + 1, "next"));
   document.getElementById("nbPrevBtn").addEventListener("click", () => flipNotebook(app.nbIndex - 1, "prev"));
-  document.getElementById("nbNextBtn").addEventListener("click", () => flipNotebook(app.nbIndex + 1, "next"));
+  document.getElementById("nbNextBtn").addEventListener("click", () => {
+    if (app.nbIndex + 1 >= app.notebook.length) {
+      app.notebook.push({
+        id: "nb-" + Date.now(),
+        title: `Page ${app.notebook.length + 1}`,
+        tag: "notes",
+        content: "",
+        todos: [],
+        updatedAt: new Date().toISOString()
+      });
+      saveAllData();
+      renderNotebook();
+      flipNotebook(app.notebook.length - 1, "next");
+    } else {
+      flipNotebook(app.nbIndex + 1, "next");
+    }
+  });
 
   document.getElementById("dlSaveBtn").addEventListener("click", () => {
     const title = document.getElementById("dlTitle").value.trim(); if (!title) return;
@@ -2242,10 +2504,157 @@
     app.tasks.forEach((t) => {
       if (t.alarm && t.status !== "done" && t.dueDate === today && t.dueTime === hm) {
         const key = `${t.id}_${hm}`;
-        if (!app.fired[key]) { app.fired[key] = true; triggerPopup({ title: "🎯 Deadline Alarm", message: t.title, clock: hm }); }
+        if (!app.fired[key]) { app.fired[key] = true; triggerPopup({ title: "🎯 Deadline Alarm", message: t.title, clock: hm }); fireSystemNotification("🎯 Deadline Alarm", t.title, t.id); }
       }
     });
   }, 15000);
+
+
+
+  // Touch Swipe to Flip Pages like a real book (Diary & Notebook)
+  function bindBookSwipe(elId, onNext, onPrev) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    let startX = 0, startY = 0;
+    el.addEventListener("touchstart", (e) => {
+      if (!e.touches || !e.touches.length) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) onNext();
+        else onPrev();
+      }
+    }, { passive: true });
+  }
+  bindBookSwipe("diarySheet", () => flipToDate(addDays(app.date, 1), "next"), () => flipToDate(addDays(app.date, -1), "prev"));
+  bindBookSwipe("nbSheet", () => flipNotebook(app.nbIndex + 1, "next"), () => flipNotebook(app.nbIndex - 1, "prev"));
+
+
+  // --- Mobile & APK Notification Permission + Background/Lock-Screen Trigger ---
+  function requestAppNotificationPermission() {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().then((perm) => {
+        if (perm === "granted") {
+          try {
+            new Notification("HFS Daily Diary", {
+              body: "Task & Alarm notifications are now ACTIVE!",
+              tag: "hfs-welcome"
+            });
+          } catch (_) {}
+        }
+      }).catch(() => {});
+    }
+    // Capacitor LocalNotifications bridge (for APK builds)
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+      window.Capacitor.Plugins.LocalNotifications.requestPermissions().catch(() => {});
+    }
+  }
+
+  function fireSystemNotification(title, body, idNum) {
+    // 1. Web / Android Chrome / PWA notification
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then((reg) => {
+            reg.showNotification(title, {
+              body: body,
+              vibrate: [200, 100, 200],
+              requireInteraction: true,
+              tag: "hfs-alarm-" + (idNum || Date.now())
+            });
+          }).catch(() => {
+            new Notification(title, { body: body, requireInteraction: true });
+          });
+        } else {
+          new Notification(title, { body: body, requireInteraction: true });
+        }
+      } catch (_) {}
+    }
+    // 2. Native Android APK bridge (Capacitor LocalNotifications)
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+      try {
+        window.Capacitor.Plugins.LocalNotifications.schedule({
+          notifications: [{
+            title: title,
+            body: body,
+            id: Math.floor(Math.random() * 100000),
+            schedule: { at: new Date(Date.now() + 500) },
+            sound: "default",
+            actionTypeId: "",
+            extra: null
+          }]
+        });
+      } catch (_) {}
+    }
+  }
+
+  // Trigger notification permission button
+  document.getElementById("popupBtn").addEventListener("click", () => {
+    requestAppNotificationPermission();
+  });
+
+
+  // --- Custom Drag-to-Resize Handle (Works on Mobile Touch + Desktop Mouse) ---
+  function initResizableEditors() {
+    document.querySelectorAll(".resize-grip").forEach((grip) => {
+      const targetId = grip.dataset.target;
+      const ta = document.getElementById(targetId);
+      if (!ta) return;
+
+      // Restore saved height if user previously resized it
+      try {
+        const savedH = localStorage.getItem("hfs_editor_h_" + targetId);
+        if (savedH) ta.style.height = savedH + "px";
+      } catch (_) {}
+
+      let dragging = false, startY = 0, startH = 0;
+
+      const onStart = (clientY) => {
+        dragging = true;
+        startY = clientY;
+        startH = ta.getBoundingClientRect().height;
+        document.body.style.userSelect = "none";
+      };
+
+      const onMove = (clientY) => {
+        if (!dragging) return;
+        const nextH = Math.max(220, startH + (clientY - startY));
+        ta.style.height = nextH + "px";
+      };
+
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        document.body.style.userSelect = "";
+        try {
+          localStorage.setItem("hfs_editor_h_" + targetId, Math.round(ta.getBoundingClientRect().height));
+        } catch (_) {}
+      };
+
+      grip.addEventListener("mousedown", (e) => { e.preventDefault(); e.stopPropagation(); onStart(e.clientY); });
+      window.addEventListener("mousemove", (e) => onMove(e.clientY));
+      window.addEventListener("mouseup", onEnd);
+
+      grip.addEventListener("touchstart", (e) => {
+        if (!e.touches || !e.touches.length) return;
+        e.stopPropagation();
+        onStart(e.touches[0].clientY);
+      }, { passive: true });
+      grip.addEventListener("touchmove", (e) => {
+        if (!dragging || !e.touches || !e.touches.length) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onMove(e.touches[0].clientY);
+      }, { passive: false });
+      grip.addEventListener("touchend", onEnd);
+    });
+  }
+  initResizableEditors();
 
   (async function boot() {
     await loadAllData();
