@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0f766e" />
+<title>HFS Daily Diary, Notebook & Deadline Follow-Up</title>
+<style>
+  :root {
+    --diary-paper: rgba(254, 250, 240, 0.80);
+    --diary-paper-strong: rgba(255, 252, 245, 0.94);
+    --glass-surface: rgba(255, 255, 255, 0.56);
+    --glass-border: rgba(255, 255, 255, 0.84);
+    --glass-shadow: 0 16px 36px rgba(15, 23, 42, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --ink-primary: #1e293b;
+    --ink-muted: #64748b;
+    --ruled-line: rgba(15, 118, 110, 0.16);
+    --margin-line: rgba(225, 29, 72, 0.35);
+    --ribbon-color: #0f766e;
+    --accent-teal: #0f766e;
+    --accent-amber: #d97706;
+    --accent-indigo: #4f46e5;
+    --accent-rose: #e11d48;
+    --accent-emerald: #059669;
+    --spine-shadow: rgba(15, 23, 42, 0.14);
+    --bg-a: #e6f4f1;
+    --bg-b: #eef2ff;
+    --bg-c: #fdf4ff;
+  }
+
+  body.dark-theme {
+    --diary-paper: rgba(18, 25, 38, 0.82);
+    --diary-paper-strong: rgba(24, 33, 50, 0.94);
+    --glass-surface: rgba(15, 23, 42, 0.60);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    --ink-primary: #f1f5f9;
+    --ink-muted: #94a3b8;
+    --ruled-line: rgba(45, 212, 191, 0.15);
+    --margin-line: rgba(251, 113, 133, 0.32);
+    --ribbon-color: #14b8a6;
+    --accent-teal: #2dd4bf;
+    --accent-amber: #f59e0b;
+    --accent-indigo: #818cf8;
+    --accent-rose: #fb7185;
+    --accent-emerald: #34d399;
+    --spine-shadow: rgba(0, 0, 0, 0.45);
+    --bg-a: #07191c;
+    --bg-b: #0b1930;
+    --bg-c: #1a1029;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Malayalam", sans-serif;
+    color: var(--ink-primary);
+    background:
+      radial-gradient(circle at 15% 12%, var(--bg-a) 0%, transparent 50%),
+      radial-gradient(circle at 85% 20%, var(--bg-b) 0%, transparent 52%),
+      radial-gradient(circle at 50% 90%, var(--bg-c) 0%, transparent 55%),
+      #e8eef2;
+    background-attachment: fixed;
+    padding-bottom: 94px;
+    overflow-x: hidden;
+  }
+
+  body.dark-theme {
+    background:
+      radial-gradient(circle at 15% 12%, var(--bg-a) 0%, transparent 52%),
+      radial-gradient(circle at 85% 20%, var(--bg-b) 0%, transparent 54%),
+      radial-gradient(circle at 50% 90%, var(--bg-c) 0%, transparent 56%),
+      #040911;
+  }
+
+  .liquid-glass {
+    background: var(--glass-surface);
+    backdrop-filter: blur(24px) saturate(170%);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: 22px;
+  }
+
+  .app-shell {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 12px 14px 24px;
+  }
+
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 15px;
+    margin-bottom: 12px;
+    position: sticky;
+    top: 10px;
+    z-index: 30;
+  }
+
+  .title-text { font-size: 1.05rem; font-weight: 700; line-height: 1.2; }
+  .subtitle-text { font-size: 0.72rem; color: var(--ink-muted); }
+
+  .pill-btn {
+    border: 1px solid var(--glass-border);
+    background: var(--diary-paper-strong);
+    color: var(--ink-primary);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.16s ease;
+  }
+  .pill-btn:active { transform: scale(0.95); }
+
+  .mode-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+
+  .mode-card {
+    padding: 12px 10px;
+    border-radius: 18px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--glass-surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.22s ease;
+    color: var(--ink-primary);
+  }
+  .mode-card:active { transform: scale(0.97); }
+  .mode-card .mc-icon { font-size: 1.35rem; margin-bottom: 3px; }
+  .mode-card .mc-title { font-size: 0.84rem; font-weight: 700; line-height: 1.2; }
+  .mode-card .mc-sub { font-size: 0.68rem; color: var(--ink-muted); margin-top: 2px; }
+  .mode-card.active {
+    background: var(--accent-teal);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.65);
+    box-shadow: 0 10px 24px rgba(15, 118, 110, 0.30);
+  }
+  .mode-card.active .mc-sub { color: rgba(255, 255, 255, 0.88); }
+
+  .mode-card[data-mode="notebook"].active {
+    background: var(--accent-amber);
+    box-shadow: 0 10px 24px rgba(217, 119, 6, 0.30);
+  }
+  .mode-card[data-mode="tasks"].active {
+    background: var(--accent-indigo);
+    box-shadow: 0 10px 24px rgba(79, 70, 229, 0.32);
+  }
+
+  .day-strip {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .day-strip::-webkit-scrollbar { display: none; }
+
+  .day-pill {
+    min-width: 56px;
+    padding: 7px 6px;
+    border-radius: 15px;
+    text-align: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.32);
+    transition: all 0.2s ease;
+    color: var(--ink-primary);
+  }
+  body.dark-theme .day-pill { background: rgba(255, 255, 255, 0.06); }
+  .day-pill.active {
+    background: var(--accent-teal);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.28);
+  }
+
+  .entry-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent-teal);
+    margin: 4px auto 0;
+  }
+  .day-pill.active .entry-dot { background: #ffffff; }
+
+  .book-stage {
+    position: relative;
+    perspective: 1800px;
+    transform-style: preserve-3d;
+  }
+
+  .diary-sheet {
+    position: relative;
+    background: var(--diary-paper);
+    backdrop-filter: blur(24px) saturate(165%);
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: 22px;
+    padding: 18px 18px 20px 26px;
+    overflow: hidden;
+    transform-origin: left center;
+    backface-visibility: hidden;
+    will-change: transform, box-shadow;
+  }
+
+  .diary-sheet.no-spine { padding: 18px; }
+  .diary-sheet.no-spine::after { display: none; }
+
+  .diary-sheet::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 14px;
+    background: linear-gradient(to right, var(--spine-shadow), transparent);
+    pointer-events: none;
+    opacity: 0.55;
+  }
+
+  .diary-sheet.flip-next { animation: turnPageNext 0.5s cubic-bezier(0.25, 0.85, 0.35, 1) forwards; }
+  .diary-sheet.flip-prev { animation: turnPagePrev 0.5s cubic-bezier(0.25, 0.85, 0.35, 1) forwards; }
+
+  .page-fold-shadow {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(15, 23, 42, 0.14) 55%, rgba(255, 255, 255, 0.36) 82%, rgba(15, 23, 42, 0.12) 100%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 15;
+    transition: opacity 0.25s ease;
+  }
+  .diary-sheet.flip-next .page-fold-shadow,
+  .diary-sheet.flip-prev .page-fold-shadow { opacity: 1; }
+
+  @keyframes turnPageNext {
+    0% { transform: rotateY(0deg) scale(1); }
+    45% { transform: rotateY(-56deg) translateX(-8px) scale(0.99); }
+    50% { transform: rotateY(-84deg) scale(0.985); }
+    55% { transform: rotateY(46deg) scale(0.99); }
+    100% { transform: rotateY(0deg) scale(1); }
+  }
+  @keyframes turnPagePrev {
+    0% { transform: rotateY(0deg) scale(1); }
+    45% { transform: rotateY(-44deg) scale(0.99); }
+    52% { transform: rotateY(-76deg) scale(0.985); }
+    100% { transform: rotateY(0deg) scale(1); }
+  }
+
+  .corner-peel {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, 0.65) 52%, rgba(15, 23, 42, 0.12) 100%);
+    border-top-left-radius: 12px;
+    cursor: pointer;
+    z-index: 12;
+  }
+
+  .bookmark-ribbon {
+    position: absolute;
+    top: 0;
+    right: 22px;
+    width: 16px;
+    height: 44px;
+    background: var(--ribbon-color);
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    pointer-events: none;
+  }
+  .bookmark-ribbon.amber { background: var(--accent-amber); }
+  .bookmark-ribbon.indigo { background: var(--accent-indigo); }
+
+  .diary-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+    padding-right: 26px;
+  }
+
+  .diary-input, .diary-select, .diary-textarea-plain {
+    width: 100%;
+    border: 1px solid var(--glass-border);
+    background: var(--diary-paper-strong);
+    color: var(--ink-primary);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    outline: none;
+  }
+
+  .ruled-journal {
+    position: relative;
+    padding-left: 14px;
+    border-left: 2px solid var(--margin-line);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 30px,
+      var(--ruled-line) 31px
+    );
+    border-radius: 10px;
+  }
+
+  .diary-textarea {
+    width: 100%;
+    min-height: 190px;
+    line-height: 31px;
+    border: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-size: 0.95rem;
+    font-family: inherit;
+    padding: 0 4px;
+    resize: vertical;
+    outline: none;
+  }
+
+  .section-box {
+    margin-top: 11px;
+    padding: 11px 13px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.36);
+    border: 1px solid var(--glass-border);
+  }
+  body.dark-theme .section-box { background: rgba(255, 255, 255, 0.05); }
+
+  .section-label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  .btn-main {
+    background: var(--accent-teal);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.16s;
+  }
+  .btn-main.indigo { background: var(--accent-indigo); }
+  .btn-main.amber { background: var(--accent-amber); }
+  .btn-main.rose { background: var(--accent-rose); }
+  .btn-main.emerald { background: var(--accent-emerald); }
+  .btn-main:active { opacity: 0.85; }
+
+  .btn-soft {
+    background: var(--diary-paper-strong);
+    color: var(--ink-primary);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 8px 11px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-soft.active {
+    background: var(--accent-indigo);
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  .list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    border-radius: 14px;
+    background: var(--diary-paper-strong);
+    border: 1px solid var(--glass-border);
+    font-size: 0.87rem;
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .photo-item {
+    width: 100%;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+  }
+
+  .page-footer-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 520px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi-card {
+    padding: 12px 10px;
+    border-radius: 16px;
+    background: var(--diary-paper-strong);
+    border: 1px solid var(--glass-border);
+    text-align: center;
+  }
+  .kpi-num { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+  .kpi-label { font-size: 0.7rem; color: var(--ink-muted); font-weight: 600; margin-top: 3px; }
+  .kpi-card.overdue .kpi-num { color: var(--accent-rose); }
+  .kpi-card.today .kpi-num { color: var(--accent-amber); }
+  .kpi-card.done .kpi-num { color: var(--accent-emerald); }
+  .kpi-card.total .kpi-num { color: var(--accent-indigo); }
+
+  .progress-wrap {
+    background: rgba(100, 116, 139, 0.16);
+    border-radius: 999px;
+    height: 9px;
+    overflow: hidden;
+    margin: 8px 0 14px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-indigo), var(--accent-emerald));
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .task-card {
+    padding: 13px 14px;
+    border-radius: 16px;
+    background: var(--diary-paper-strong);
+    border: 1px solid var(--glass-border);
+    border-left: 4px solid var(--accent-indigo);
+    margin-top: 10px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+  .task-card.prio-high { border-left-color: var(--accent-rose); }
+  .task-card.prio-medium { border-left-color: var(--accent-amber); }
+  .task-card.prio-low { border-left-color: var(--accent-emerald); }
+  .task-card.status-done { opacity: 0.75; border-left-color: var(--accent-emerald); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .badge-rose { background: rgba(225, 29, 72, 0.13); color: var(--accent-rose); }
+  .badge-amber { background: rgba(217, 119, 6, 0.15); color: var(--accent-amber); }
+  .badge-emerald { background: rgba(5, 150, 105, 0.14); color: var(--accent-emerald); }
+  .badge-indigo { background: rgba(79, 70, 229, 0.14); color: var(--accent-indigo); }
+
+  .followup-log {
+    margin-top: 9px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(15, 118, 110, 0.06);
+    border: 1px dashed var(--glass-border);
+    font-size: 0.78rem;
+  }
+  .followup-entry {
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(100, 116, 139, 0.14);
+  }
+  .followup-entry:last-child { border-bottom: none; }
+
+  .seg-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 696px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px;
+    z-index: 40;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 8px 4px;
+    border-radius: 15px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--diary-paper-strong);
+    color: var(--accent-teal);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .popup-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.54);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 90;
+  }
+  .popup-backdrop.open { display: flex; }
+
+  .popup-box {
+    width: 100%;
+    max-width: 440px;
+    padding: 20px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(15, 118, 110, 0.16);
+    color: var(--accent-teal);
+  }
+
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .sub-mode { display: none; }
+  .sub-mode.active { display: block; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-header liquid-glass">
+    <div>
+      <div class="title-text" id="t_appTitle">HFS Daily Diary</div>
+      <div class="subtitle-text" id="t_appSub">Diary · Notebook · Deadline Follow-Up</div>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="pill-btn" id="popupBtn" title="Notification">🔔</button>
+      <button type="button" class="pill-btn" id="langToggle">EN / മ</button>
+      <button type="button" class="pill-btn" id="themeToggle">🌗</button>
+    </div>
+  </header>
+
+  <section class="tab-view active" id="view-today">
+    <div class="mode-switcher">
+      <button type="button" class="mode-card active" data-mode="diary" id="mcDiary">
+        <div class="mc-icon">📖</div>
+        <div class="mc-title" id="t_mcDiary">ഡയറി</div>
+        <div class="mc-sub" id="mcDiaryCount">0 entries</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="notebook" id="mcNotebook">
+        <div class="mc-icon">📒</div>
+        <div class="mc-title" id="t_mcNotebook">നോട്ട്ബുക്ക്</div>
+        <div class="mc-sub" id="mcNbCount">0 pages</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="tasks" id="mcTasks">
+        <div class="mc-icon">🎯</div>
+        <div class="mc-title" id="t_mcTasks">ഡെഡ്‌ലൈൻ</div>
+        <div class="mc-sub" id="mcTasksCount">0 pending</div>
+      </button>
+    </div>
+
+    <!-- 1. DIARY MODE -->
+    <div class="sub-mode active" id="mode-diary">
+      <div class="day-strip liquid-glass" id="dayStrip"></div>
+
+      <div class="book-stage" id="bookStage">
+        <article class="diary-sheet" id="diarySheet">
+          <div class="page-fold-shadow"></div>
+          <div class="bookmark-ribbon"></div>
+          <div class="corner-peel" id="cornerPeel" title="Flip Page"></div>
+
+          <div class="diary-meta">
+            <strong id="dateHeading"></strong>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn-soft" id="exportDayIcsBtn" style="padding:3px 8px; font-size:0.7rem;">📅 .ics</button>
+              <span id="saveStatus">Saved · 0 words</span>
+            </div>
+          </div>
+
+          <input type="text" class="diary-input" id="entryTitle" placeholder="ഇന്നത്തെ തലക്കെട്ട് / Today's Headline..." style="margin-bottom:10px; font-weight:600;" />
+
+          <div class="ruled-journal">
+            <textarea class="diary-textarea" id="entryContent" placeholder="ഇന്നത്തെ ഡയറി കുറിപ്പുകൾ ഇവിടെ എഴുതാം... (Swipe or tap corner to flip page)"></textarea>
+          </div>
+
+          <div class="section-box">
+            <label class="section-label" id="t_lblLocation">📍 സ്ഥലം / Location</label>
+            <input type="text" class="diary-input" id="entryLocation" placeholder="Dubai / Kochi..." />
+          </div>
+
+          <div class="section-box">
+            <label class="section-label" id="t_lblHighlight">✨ പ്രത്യേക ഓർമ്മ / Today's Highlight</label>
+            <input type="text" class="diary-input" id="entryHighlight" placeholder="Best memory or gratitude..." />
+          </div>
+
+          <div class="section-box" id="diarySyncedFollowupsBox" style="display:none;">
+            <label class="section-label" id="t_lblSyncedFU">🎯 ഈ ദിവസത്തെ ഫോളോ അപ്പുകൾ / Deadlines</label>
+            <div id="diarySyncedFollowups"></div>
+          </div>
+
+          <div class="section-box">
+            <label class="section-label" id="t_lblMoment">⏰ പ്രധാന കാര്യങ്ങൾ / Task Alarm / ചെലവ്</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+              <select class="diary-select" id="momentCat">
+                <option value="event">📌 Event / സംഭവം</option>
+                <option value="task">⏰ Task / ചെയ്യാനുള്ളത്</option>
+                <option value="expense">💸 Expense / ചെലവ്</option>
+                <option value="thought">💭 Thought / ചിന്ത</option>
+              </select>
+              <input type="time" class="diary-input" id="momentTime" />
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <input type="text" class="diary-input" id="momentText" placeholder="വിവരണം / Task..." />
+              <input type="number" step="0.01" class="diary-input" id="momentAmt" placeholder="Amount" style="max-width:105px;" />
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <label style="font-size:0.8rem; display:flex; align-items:center; gap:6px; cursor:pointer;">
+                <input type="checkbox" id="momentAlarm" checked />
+                <span id="t_alarmOn">Popup Alarm ON</span>
+              </label>
+              <button type="button" class="btn-main" id="addMomentBtn">+ ചേർക്കുക</button>
+            </div>
+            <div id="tasksList"></div>
+          </div>
+
+          <div class="section-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label class="section-label" id="t_lblPhotos" style="margin:0;">🖼️ ഫോട്ടോകൾ (1280px JPEG)</label>
+              <button type="button" class="btn-soft" id="photoPickBtn">+ Photo</button>
+              <input type="file" id="photoFile" accept="image/*" multiple hidden />
+            </div>
+            <div class="photo-grid" id="photoGrid"></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="page-footer-nav">
+        <button type="button" class="btn-soft" id="prevPageBtn">◀ മുൻ പേജ്</button>
+        <button type="button" class="btn-soft" id="nextPageBtn">അടുത്ത പേജ് ▶</button>
+      </div>
+    </div>
+
+    <!-- 2. NOTEBOOK MODE -->
+    <div class="sub-mode" id="mode-notebook">
+      <div class="day-strip liquid-glass" id="nbPageStrip"></div>
+
+      <div class="book-stage" id="nbBookStage">
+        <article class="diary-sheet" id="nbSheet">
+          <div class="page-fold-shadow"></div>
+          <div class="bookmark-ribbon amber"></div>
+          <div class="corner-peel" id="nbCornerPeel" title="Flip Notebook Page"></div>
+
+          <div class="diary-meta">
+            <strong id="nbPageHeading">Page 1</strong>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn-soft" id="nbAddPageBtn" style="padding:3px 9px; font-size:0.72rem;">+ പേജ്</button>
+              <button type="button" class="btn-soft" id="nbDelPageBtn" style="padding:3px 8px; font-size:0.72rem; color:var(--accent-rose);">🗑</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:8px; margin-bottom:10px;">
+            <input type="text" class="diary-input" id="nbTitle" placeholder="പേജ് തലക്കെട്ട് / Subject..." style="font-weight:600;" />
+            <select class="diary-select" id="nbTag">
+              <option value="general">General / ജനറൽ</option>
+              <option value="notes">Notes / നോട്സ്</option>
+              <option value="followup">Follow Up / ഫോളോ അപ്പ്</option>
+              <option value="todo">To Do List / ടു ഡു ലിസ്റ്റ്</option>
+            </select>
+          </div>
+
+          <div class="section-box" id="nbFollowUpBox" style="display:none; margin-top:0; margin-bottom:10px; border-color:var(--accent-amber);">
+            <label class="section-label" id="t_nbFuLabel">⏰ ഫോളോ അപ്പ് തീയതി & സമയം (Calendar + Alarm)</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px;">
+              <input type="date" class="diary-input" id="nbFollowDate" />
+              <input type="time" class="diary-input" id="nbFollowTime" />
+            </div>
+            <label style="font-size:0.8rem; display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="nbFollowAlarm" checked />
+              <span id="t_nbFuAlarm">Popup Alarm ON</span>
+            </label>
+          </div>
+
+          <div class="section-box" id="nbTodoBox" style="display:none; margin-top:0; margin-bottom:10px;">
+            <label class="section-label" id="t_nbTodoLabel">✅ ടു ഡു ലിസ്റ്റ് / To Do Checklist</label>
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <input type="text" class="diary-input" id="nbTodoInput" placeholder="പുതിയ ടാസ്ക്..." />
+              <button type="button" class="btn-main amber" id="nbTodoAddBtn" style="white-space:nowrap;">+ Add</button>
+            </div>
+            <div id="nbTodoList"></div>
+          </div>
+
+          <div class="ruled-journal">
+            <textarea class="diary-textarea" id="nbContent" placeholder="നോട്ട്ബുക്കിൽ എഴുതാം... (Swipe left/right or tap corner to flip)"></textarea>
+          </div>
+        </article>
+      </div>
+
+      <div class="page-footer-nav">
+        <button type="button" class="btn-soft" id="nbPrevBtn">◀ മുൻ പേജ്</button>
+        <button type="button" class="btn-soft" id="nbNextBtn">അടുത്ത പേജ് ▶</button>
+      </div>
+    </div>
+
+    <!-- 3. MODERN DEADLINE FOLLOW-UP TRACKER -->
+    <div class="sub-mode" id="mode-tasks">
+      <div class="diary-sheet no-spine">
+        <div class="bookmark-ribbon indigo"></div>
+        <div class="diary-meta">
+          <strong id="t_dlHeader" style="font-size:1.02rem; color:var(--ink-primary);">🎯 ഡെഡ്‌ലൈൻ ഫോളോ അപ്പ് / Deadline Tracker</strong>
+          <span class="badge badge-indigo" id="dlCompletionBadge">0% Done</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card total">
+            <div class="kpi-num" id="kpiTotal">0</div>
+            <div class="kpi-label" id="t_kpiTotal">ആകെ / Total</div>
+          </div>
+          <div class="kpi-card overdue">
+            <div class="kpi-num" id="kpiOverdue">0</div>
+            <div class="kpi-label" id="t_kpiOverdue">കഴിഞ്ഞവ / Overdue</div>
+          </div>
+          <div class="kpi-card today">
+            <div class="kpi-num" id="kpiToday">0</div>
+            <div class="kpi-label" id="t_kpiToday">ഇന്ന് / Today</div>
+          </div>
+          <div class="kpi-card done">
+            <div class="kpi-num" id="kpiDone">0</div>
+            <div class="kpi-label" id="t_kpiDone">തീർന്നവ / Done</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-fill" id="dlProgressFill" style="width:0%;"></div>
+        </div>
+
+        <div class="section-box" style="margin-top:0;">
+          <label class="section-label" id="t_dlFormTitle">➕ പുതിയ ഡെഡ്‌ലൈൻ / Add Deadline Task</label>
+          <input type="text" class="diary-input" id="dlTitle" placeholder="ടാസ്ക് / ഡെഡ്‌ലൈൻ തലക്കെട്ട്..." style="margin-bottom:8px; font-weight:600;" />
+          <input type="text" class="diary-input" id="dlDesc" placeholder="ചെറിയ വിവരണം / Details (Optional)..." style="margin-bottom:8px;" />
+
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px;">
+            <select class="diary-select" id="dlPriority">
+              <option value="high">🔴 High</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="low">🟢 Low</option>
+            </select>
+            <select class="diary-select" id="dlStatus">
+              <option value="todo">To Do</option>
+              <option value="inprogress">In Progress</option>
+              <option value="waiting">Waiting</option>
+              <option value="done">Done</option>
+            </select>
+            <input type="text" class="diary-input" id="dlCategory" placeholder="Category (Sales/Work)" />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <input type="date" class="diary-input" id="dlDueDate" />
+            <input type="time" class="diary-input" id="dlDueTime" />
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label style="font-size:0.8rem; display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="dlAlarm" checked />
+              <span id="t_dlAlarm">Deadline Alarm ON</span>
+            </label>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-soft" id="dlCancelEditBtn" style="display:none;">Cancel</button>
+              <button type="button" class="btn-main indigo" id="dlSaveBtn">+ Save Deadline</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-bar" style="margin-top:12px;">
+          <button type="button" class="btn-soft active" data-dlfilter="all" id="f_all">All</button>
+          <button type="button" class="btn-soft" data-dlfilter="overdue" id="f_overdue">🔴 Overdue</button>
+          <button type="button" class="btn-soft" data-dlfilter="today" id="f_today">🟡 Today</button>
+          <button type="button" class="btn-soft" data-dlfilter="inprogress" id="f_prog">🔵 In Progress</button>
+          <button type="button" class="btn-soft" data-dlfilter="waiting" id="f_wait">⏳ Waiting</button>
+          <button type="button" class="btn-soft" data-dlfilter="done" id="f_done">🟢 Done</button>
+        </div>
+
+        <div class="section-box" style="margin-top:8px; margin-bottom:10px; padding:10px 12px;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn-soft" id="dlSelectAllBtn" style="padding:5px 9px; font-size:0.74rem;">Select All</button>
+              <button type="button" class="btn-soft" id="dlClearSelBtn" style="padding:5px 9px; font-size:0.74rem;">Clear</button>
+              <span class="status-badge" id="dlSelCount">0 selected</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-main rose" id="dlShareSelPdfBtn" style="padding:6px 10px; font-size:0.74rem;">📄 Selected PDF</button>
+              <button type="button" class="btn-main emerald" id="dlShareSelExcelBtn" style="padding:6px 10px; font-size:0.74rem;">📊 Selected Excel</button>
+              <button type="button" class="btn-soft" id="dlShareSelWaBtn" style="padding:6px 10px; font-size:0.74rem;">WhatsApp (Selected)</button>
+              <button type="button" class="btn-main indigo" id="dlShareAllPdfBtn" style="padding:6px 10px; font-size:0.74rem;">📑 All PDF</button>
+              <button type="button" class="btn-main" id="dlShareAllExcelBtn" style="padding:6px 10px; font-size:0.74rem; background:#0d9488;">📊 All Excel</button>
+              <button type="button" class="btn-soft" id="dlShareAllWaBtn" style="padding:6px 10px; font-size:0.74rem;">All WhatsApp</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dlList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDAR VIEW -->
+  <section class="tab-view" id="view-calendar">
+    <div class="diary-sheet no-spine">
+      <div class="bookmark-ribbon"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-right:26px;">
+        <button type="button" class="btn-soft" id="calPrev">◀</button>
+        <strong id="calLabel"></strong>
+        <button type="button" class="btn-soft" id="calNext">▶</button>
+      </div>
+      <div id="calGrid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; text-align:center;"></div>
+      <div class="section-box" id="calPreviewBox" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- TIMELINE / HISTORY VIEW -->
+  <section class="tab-view" id="view-history">
+    <div class="diary-sheet no-spine">
+      <div class="bookmark-ribbon"></div>
+      <div class="seg-tabs">
+        <button type="button" class="btn-soft active" data-tl="diary" id="tlTabDiary">📖 ഡയറി</button>
+        <button type="button" class="btn-soft" data-tl="notebook" id="tlTabNb">📒 നോട്ട്ബുക്ക്</button>
+        <button type="button" class="btn-soft" data-tl="tasks" id="tlTabTasks">🎯 ഡെഡ്‌ലൈൻ</button>
+      </div>
+
+      <label class="section-label" id="t_searchLbl">🔍 ഓർമ്മകൾ തിരയുക / Search Timeline</label>
+      <input type="text" class="diary-input" id="searchBox" placeholder="Word, title, location, or YYYY-MM-DD..." style="margin-bottom:10px;" />
+
+      <div class="section-box" style="margin-top:0; margin-bottom:12px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div>
+            <span style="font-size:0.7rem; color:var(--ink-muted);" id="t_fromLbl">From</span>
+            <input type="date" class="diary-input" id="tlFrom" style="padding:7px 10px;" />
+          </div>
+          <div>
+            <span style="font-size:0.7rem; color:var(--ink-muted);" id="t_toLbl">To</span>
+            <input type="date" class="diary-input" id="tlTo" style="padding:7px 10px;" />
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-soft" id="tlSelectAllBtn" style="padding:5px 9px; font-size:0.74rem;">Select All</button>
+            <button type="button" class="btn-soft" id="tlClearSelBtn" style="padding:5px 9px; font-size:0.74rem;">Clear</button>
+            <span class="status-badge" id="tlSelCount">0 selected</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-main emerald" id="tlShareWaBtn" style="padding:6px 10px; font-size:0.74rem;">WhatsApp</button>
+            <button type="button" class="btn-main" id="tlShareWordBtn" style="padding:6px 10px; font-size:0.74rem;">Word</button>
+            <button type="button" class="btn-main rose" id="tlSharePdfBtn" style="padding:6px 10px; font-size:0.74rem;">PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="timelineList"></div>
+    </div>
+  </section>
+
+  <!-- EXPENSES VIEW -->
+  <section class="tab-view" id="view-expenses">
+    <div class="diary-sheet no-spine">
+      <div class="bookmark-ribbon"></div>
+      <div class="diary-meta">
+        <strong id="t_expHeader">💸 ദിവസേനയുള്ള ചെലവ് കണക്കുകൾ / Expenses</strong>
+        <span class="status-badge" id="totalExpenseBadge">Total: 0.00</span>
+      </div>
+      <div id="dayExpenseText" style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:10px;"></div>
+      <div id="expenseList"></div>
+    </div>
+  </section>
+
+  <!-- MEMORY / BACKUP / IMPORT / GMAIL / WORD VIEW -->
+  <section class="tab-view" id="view-memory">
+    <div class="diary-sheet no-spine">
+      <div class="bookmark-ribbon"></div>
+      <div class="diary-meta">
+        <strong id="t_memHeader">📱 മെമ്മറി ബാക്കപ്പ് · Gmail · Word Export</strong>
+        <span class="status-badge" id="phoneMemBadge">Unlocked & Ready</span>
+      </div>
+
+      <div class="section-box">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;" id="t_memBox1">💾 മെമ്മറി ബാക്കപ്പ് / Browser Memory</div>
+        <div style="font-size:0.8rem; color:var(--ink-muted);" id="phoneMemInfo">Checking memory backup status...</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <button type="button" class="btn-main" id="refreshMemBtn">🔄 Sync Memory</button>
+          <button type="button" class="btn-soft" id="saveJsonBtn">⬇️ Backup .json</button>
+          <button type="button" class="btn-soft" id="loadJsonBtn">⬆️ Restore .json</button>
+          <input type="file" id="jsonInput" accept=".json,application/json" hidden />
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;" id="t_impHeader">📥 പഴയ ഡയറി ഡേറ്റ ഇംപോർട്ട് / Import Old Data</div>
+        <textarea class="diary-textarea-plain" id="pasteJsonArea" rows="3" placeholder="Paste JSON backup here..."></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-main" id="pasteImportBtn">Import Pasted JSON</button>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;" id="t_gmailHeader">📧 Gmail ID ബാക്കപ്പ് കണക്ട് & അയക്കൽ</div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <input type="email" class="diary-input" id="gmailBackupId" placeholder="yourname@gmail.com" />
+          <button type="button" class="btn-main" id="connectGmailBtn" style="white-space:nowrap;">Connect</button>
+        </div>
+        <div id="gmailStatusText" style="font-size:0.78rem; color:var(--accent-teal); font-weight:600; margin-bottom:8px;">Gmail ID not connected yet.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn-soft" id="sendBackupGmailBtn">✉️ Send JSON to Gmail</button>
+          <button type="button" class="btn-soft" id="sendWordGmailBtn">📨 Send Word to Gmail</button>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;" id="t_wordHeader">📝 Word & Markdown Export</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
+          <button type="button" class="btn-main" id="exportAllWordBtn">📘 Export All (.doc)</button>
+          <button type="button" class="btn-soft" id="exportDayWordBtn">📄 Selected Day (.doc)</button>
+          <button type="button" class="btn-soft" id="saveMdBtn">📝 Export .md</button>
+        </div>
+      </div>
+
+      <div class="section-box" style="border-color:var(--accent-teal);">
+        <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">📂 കാറ്റഗറി തിരിച്ചുള്ള ഡേറ്റ ഇംപോർട്ട് & എക്സ്പോർട്ട്</div>
+        <div style="font-size:0.78rem; color:var(--ink-muted); margin-bottom:10px;">
+          ഓരോ കാറ്റഗറിക്കും പ്രത്യേകമായി <strong>Sample Format (.csv)</strong> ഡൗൺലോഡ് ചെയ്ത് ഡേറ്റ മാപ്പ് ചെയ്ത് അപ്‌ലോഡ് ചെയ്യാം.
+        </div>
+
+        <!-- Diary Import/Export -->
+        <div style="padding:10px; border-radius:12px; background:var(--diary-paper-strong); border:1px solid var(--glass-border); margin-bottom:9px;">
+          <div style="font-weight:700; font-size:0.86rem; color:var(--accent-teal); margin-bottom:6px;">📖 ഡയറി (Diary Data)</div>
+          <div style="font-size:0.72rem; color:var(--ink-muted); margin-bottom:8px;">Columns: Date, Title, Content, Location, Highlight</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-soft" id="sampleDiaryBtn" style="padding:6px 10px; font-size:0.74rem;">📄 Sample Format</button>
+            <button type="button" class="btn-main" id="exportDiaryCsvBtn" style="padding:6px 10px; font-size:0.74rem;">⬇️ Export CSV</button>
+            <button type="button" class="btn-main emerald" id="importDiaryBtn" style="padding:6px 10px; font-size:0.74rem;">⬆️ Import CSV</button>
+            <input type="file" id="importDiaryFile" accept=".csv,text/csv" hidden />
+          </div>
+        </div>
+
+        <!-- Notebook Import/Export -->
+        <div style="padding:10px; border-radius:12px; background:var(--diary-paper-strong); border:1px solid var(--glass-border); margin-bottom:9px;">
+          <div style="font-weight:700; font-size:0.86rem; color:var(--accent-amber); margin-bottom:6px;">📒 നോട്ട്ബുക്ക് (Notebook Data)</div>
+          <div style="font-size:0.72rem; color:var(--ink-muted); margin-bottom:8px;">Columns: Title, Tag, Content, FollowUpDate, FollowUpTime</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-soft" id="sampleNbBtn" style="padding:6px 10px; font-size:0.74rem;">📄 Sample Format</button>
+            <button type="button" class="btn-main amber" id="exportNbCsvBtn" style="padding:6px 10px; font-size:0.74rem;">⬇️ Export CSV</button>
+            <button type="button" class="btn-main emerald" id="importNbBtn" style="padding:6px 10px; font-size:0.74rem;">⬆️ Import CSV</button>
+            <input type="file" id="importNbFile" accept=".csv,text/csv" hidden />
+          </div>
+        </div>
+
+        <!-- Deadlines Import/Export -->
+        <div style="padding:10px; border-radius:12px; background:var(--diary-paper-strong); border:1px solid var(--glass-border);">
+          <div style="font-weight:700; font-size:0.86rem; color:var(--accent-indigo); margin-bottom:6px;">🎯 ഡെഡ്‌ലൈൻ (Deadlines Data)</div>
+          <div style="font-size:0.72rem; color:var(--ink-muted); margin-bottom:8px;">Columns: Title, Description, Priority, Status, Category, DueDate, DueTime</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-soft" id="sampleDlBtn" style="padding:6px 10px; font-size:0.74rem;">📄 Sample Format</button>
+            <button type="button" class="btn-main indigo" id="exportDlCsvBtn" style="padding:6px 10px; font-size:0.74rem;">⬇️ Export CSV</button>
+            <button type="button" class="btn-main emerald" id="importDlBtn" style="padding:6px 10px; font-size:0.74rem;">⬆️ Import CSV</button>
+            <input type="file" id="importDlFile" accept=".csv,text/csv" hidden />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-bar liquid-glass">
+  <button type="button" class="tab-btn active" data-view="today" id="nav_today">📖 ഇന്ന്</button>
+  <button type="button" class="tab-btn" data-view="calendar" id="nav_calendar">📅 കലണ്ടർ</button>
+  <button type="button" class="tab-btn" data-view="history" id="nav_history">🔍 ഓർമ്മകൾ</button>
+  <button type="button" class="tab-btn" data-view="expenses" id="nav_expenses">💸 ചെലവ്</button>
+  <button type="button" class="tab-btn" data-view="memory" id="nav_memory">📱 മെമ്മറി</button>
+</nav>
+
+<div class="popup-backdrop" id="popupBackdrop">
+  <div class="popup-box diary-sheet no-spine">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong id="popupTitle" style="font-size:1rem;">🔔 Popup Notification</strong>
+      <span class="status-badge" id="popupClock"></span>
+    </div>
+    <p id="popupMessage" style="margin:6px 0 14px; font-size:0.92rem; line-height:1.45;"></p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
+      <button type="button" class="btn-soft" id="snoozeBtn" style="display:none;">😴 Snooze 5m</button>
+      <button type="button" class="btn-soft" id="doneBtn" style="display:none;">✅ Done</button>
+      <button type="button" class="btn-main" id="closePopupBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="popup-backdrop" id="lightboxBackdrop">
+  <div class="popup-box diary-sheet no-spine" style="text-align:center;">
+    <img id="lightboxPhoto" src="" alt="Photo" style="max-width:100%; max-height:68vh; border-radius:14px; margin-bottom:12px;" />
+    <div><button type="button" class="btn-main" id="closeLightboxBtn">Close</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DB_NAME = "dinacharyam_phone_glass_v1";
+  const STORE = "diary_pages";
+  const LS_DATA = "dinacharyam_phone_entries_v1";
+  const LS_NB = "dinacharyam_notebook_pages_v1";
+  const LS_TASKS = "dinacharyam_deadlines_v1";
+  const LS_PREFS = "dinacharyam_phone_prefs_v1";
+  const LS_GMAIL = "dinacharyam_gmail_backup_v1";
+
+  const todayKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  let app = {
+    mode: "diary",
+    tlMode: "diary",
+    dlFilter: "all",
+    editingTaskId: null,
+    date: todayKey(),
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth(),
+    entries: {},
+    notebook: [],
+    nbIndex: 0,
+    tasks: [],
+    tlSelected: new Set(),
+    dlSelected: new Set(),
+    gmailId: "",
+    dark: false,
+    lang: "ml",
+    alarmItem: null,
+    fired: {},
+    flipping: false
+  };
+
+  let dbRef = null;
+  let saveTimer = null;
+
+  const I18N = {
+    ml: {
+      appTitle: "HFS Daily Diary",
+      appSub: "ഡയറി · നോട്ട്ബുക്ക് · ഡെഡ്‌ലൈൻ ഫോളോ അപ്പ്",
+      mcDiary: "ഡയറി", mcNotebook: "നോട്ട്ബുക്ക്", mcTasks: "ഡെഡ്‌ലൈൻ",
+      lblLocation: "📍 സ്ഥലം / Location", lblHighlight: "✨ പ്രത്യേക ഓർമ്മ / Today's Highlight",
+      lblSyncedFU: "🎯 ഈ ദിവസത്തെ ഫോളോ അപ്പുകൾ / Deadlines",
+      lblMoment: "⏰ പ്രധാന കാര്യങ്ങൾ / Task Alarm / ചെലവ്",
+      alarmOn: "Popup Alarm ON", addBtn: "+ ചേർക്കുക",
+      lblPhotos: "🖼️ ഫോട്ടോകൾ (1280px JPEG)",
+      prevPage: "◀ മുൻ പേജ്", nextPage: "അടുത്ത പേജ് ▶",
+      dlHeader: "🎯 ഡെഡ്‌ലൈൻ ഫോളോ അപ്പ്",
+      kpiTotal: "ആകെ", kpiOverdue: "കഴിഞ്ഞവ", kpiToday: "ഇന്ന്", kpiDone: "തീർന്നവ",
+      dlFormTitle: "➕ പുതിയ ഡെഡ്‌ലൈൻ ചേർക്കുക",
+      dlAlarm: "Deadline Alarm ON",
+      expHeader: "💸 ദിവസേനയുള്ള ചെലവ് കണക്കുകൾ",
+      memHeader: "📱 മെമ്മറി ബാക്കപ്പ് · Gmail · Word Export",
+      nav_today: "📖 ഇന്ന്", nav_calendar: "📅 കലണ്ടർ", nav_history: "🔍 ഓർമ്മകൾ",
+      nav_expenses: "💸 ചെലവ്", nav_memory: "📱 മെമ്മറി"
+    },
+    en: {
+      appTitle: "HFS Daily Diary",
+      appSub: "Diary · Notebook · Deadline Follow-Up",
+      mcDiary: "Diary", mcNotebook: "Notebook", mcTasks: "Deadlines",
+      lblLocation: "📍 Location", lblHighlight: "✨ Today's Highlight",
+      lblSyncedFU: "🎯 Follow-Ups & Deadlines Today",
+      lblMoment: "⏰ Events / Task Alarm / Expense",
+      alarmOn: "Popup Alarm ON", addBtn: "+ Add",
+      lblPhotos: "🖼️ Photos (1280px JPEG)",
+      prevPage: "◀ Prev Page", nextPage: "Next Page ▶",
+      dlHeader: "🎯 Deadline Follow-Up Tracker",
+      kpiTotal: "Total", kpiOverdue: "Overdue", kpiToday: "Today", kpiDone: "Done",
+      dlFormTitle: "➕ Add New Deadline",
+      dlAlarm: "Deadline Alarm ON",
+      expHeader: "💸 Daily Expenses",
+      memHeader: "📱 Memory Backup · Gmail · Word Export",
+      nav_today: "📖 Today", nav_calendar: "📅 Calendar", nav_history: "🔍 Timeline",
+      nav_expenses: "💸 Expenses", nav_memory: "📱 Memory"
+    }
+  };
+
+  function applyLang() {
+    const t = I18N[app.lang] || I18N.ml;
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set("t_appTitle", t.appTitle); set("t_appSub", t.appSub);
+    set("t_mcDiary", t.mcDiary); set("t_mcNotebook", t.mcNotebook); set("t_mcTasks", t.mcTasks);
+    set("t_lblLocation", t.lblLocation); set("t_lblHighlight", t.lblHighlight);
+    set("t_lblSyncedFU", t.lblSyncedFU); set("t_lblMoment", t.lblMoment);
+    set("t_alarmOn", t.alarmOn); set("addMomentBtn", t.addBtn);
+    set("t_lblPhotos", t.lblPhotos);
+    set("prevPageBtn", t.prevPage); set("nextPageBtn", t.nextPage);
+    set("nbPrevBtn", t.prevPage); set("nbNextBtn", t.nextPage);
+    set("t_dlHeader", t.dlHeader);
+    set("t_kpiTotal", t.kpiTotal); set("t_kpiOverdue", t.kpiOverdue);
+    set("t_kpiToday", t.kpiToday); set("t_kpiDone", t.kpiDone);
+    set("t_dlFormTitle", t.dlFormTitle); set("t_dlAlarm", t.dlAlarm);
+    set("t_expHeader", t.expHeader); set("t_memHeader", t.memHeader);
+    set("nav_today", t.nav_today); set("nav_calendar", t.nav_calendar);
+    set("nav_history", t.nav_history); set("nav_expenses", t.nav_expenses); set("nav_memory", t.nav_memory);
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function openDB() {
+    return new Promise((resolve) => {
+      if (!("indexedDB" in window)) return resolve(null);
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: "date" });
+        };
+        req.onsuccess = (e) => { dbRef = e.target.result; resolve(dbRef); };
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+  }
+
+  async function saveAllData() {
+    try {
+      localStorage.setItem(LS_DATA, JSON.stringify(app.entries));
+      localStorage.setItem(LS_NB, JSON.stringify(app.notebook));
+      localStorage.setItem(LS_TASKS, JSON.stringify(app.tasks));
+    } catch (_) {}
+  }
+
+  async function saveEntry(date, obj) {
+    app.entries[date] = obj;
+    try { localStorage.setItem(LS_DATA, JSON.stringify(app.entries)); } catch (_) {}
+    if (dbRef) {
+      try { dbRef.transaction(STORE, "readwrite").objectStore(STORE).put({ date, data: obj }); } catch (_) {}
+    }
+  }
+
+  async function loadAllData() {
+    await openDB();
+    try {
+      const p = JSON.parse(localStorage.getItem(LS_PREFS) || "{}");
+      app.dark = Boolean(p.dark);
+      app.lang = p.lang || "ml";
+    } catch (_) {}
+    try { app.gmailId = localStorage.getItem(LS_GMAIL) || ""; } catch (_) {}
+    try { app.entries = JSON.parse(localStorage.getItem(LS_DATA) || "{}") || {}; } catch (_) { app.entries = {}; }
+    try { app.notebook = JSON.parse(localStorage.getItem(LS_NB) || "[]") || []; } catch (_) { app.notebook = []; }
+    try { app.tasks = JSON.parse(localStorage.getItem(LS_TASKS) || "[]") || []; } catch (_) { app.tasks = []; }
+
+    if (dbRef) {
+      await new Promise((resolve) => {
+        try {
+          const req = dbRef.transaction(STORE, "readonly").objectStore(STORE).getAll();
+          req.onsuccess = () => {
+            (req.result || []).forEach((row) => {
+              if (row && row.date && row.data) app.entries[row.date] = Object.assign({}, app.entries[row.date] || {}, row.data);
+            });
+            resolve();
+          };
+          req.onerror = () => resolve();
+        } catch (_) { resolve(); }
+      });
+    }
+
+    if (!app.notebook.length) {
+      app.notebook.push({
+        id: "nb-" + Date.now(),
+        title: "Page 1",
+        tag: "notes",
+        content: "",
+        followDate: "",
+        followTime: "",
+        followAlarm: false,
+        todos: [],
+        updatedAt: new Date().toISOString()
+      });
+    }
+  }
+
+  function getPage(date) {
+    if (!app.entries[date]) {
+      app.entries[date] = { date, title: "", content: "", location: "", highlight: "", moments: [], photos: [], updatedAt: new Date().toISOString() };
+    }
+    return app.entries[date];
+  }
+
+  function addDays(dateStr, diff) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dt = new Date(y, m - 1, d + diff);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  }
+
+  function playChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.35);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.16); osc.stop(ctx.currentTime + i * 0.16 + 0.36);
+      });
+    } catch (_) {}
+  }
+
+  function triggerPopup({ title, message, clock = "", alarm = false, item = null }) {
+    playChime();
+    app.alarmItem = item;
+    document.getElementById("popupTitle").textContent = title;
+    document.getElementById("popupMessage").textContent = message;
+    document.getElementById("popupClock").textContent = clock || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    document.getElementById("snoozeBtn").style.display = alarm ? "inline-block" : "none";
+    document.getElementById("doneBtn").style.display = alarm ? "inline-block" : "none";
+    document.getElementById("popupBackdrop").classList.add("open");
+  }
+
+  function switchMode(mode) {
+    app.mode = mode;
+    document.querySelectorAll(".mode-card").forEach((c) => c.classList.toggle("active", c.dataset.mode === mode));
+    document.querySelectorAll(".sub-mode").forEach((s) => s.classList.toggle("active", s.id === "mode-" + mode));
+    if (mode === "notebook") renderNotebook();
+    if (mode === "tasks") renderDeadlines();
+  }
+
+  function updateModeCounts() {
+    const dCount = Object.keys(app.entries).filter((k) => {
+      const e = app.entries[k];
+      return e && (e.title || e.content || e.highlight);
+    }).length;
+    const pPending = app.tasks.filter((t) => t.status !== "done").length;
+    document.getElementById("mcDiaryCount").textContent = `${dCount} entries`;
+    document.getElementById("mcNbCount").textContent = `${app.notebook.length} pages`;
+    document.getElementById("mcTasksCount").textContent = `${pPending} pending`;
+  }
+
+  function renderStrip() {
+    const strip = document.getElementById("dayStrip");
+    strip.innerHTML = "";
+    for (let offset = -3; offset <= 3; offset++) {
+      const dk = addDays(app.date, offset);
+      const [y, m, d] = dk.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const wd = dt.toLocaleDateString(app.lang === "ml" ? "ml-IN" : "en-US", { weekday: "short" });
+      const pill = document.createElement("div");
+      pill.className = "day-pill" + (dk === app.date ? " active" : "");
+      const has = Boolean(app.entries[dk] && (app.entries[dk].content || app.entries[dk].title));
+      pill.innerHTML = `<div style="font-size:0.68rem; opacity:0.85;">${wd}</div><div style="font-weight:700; font-size:0.95rem;">${d}</div>${has ? '<div class="entry-dot"></div>' : '<div style="height:9px;"></div>'}`;
+      pill.addEventListener("click", () => flipToDate(dk, dk > app.date ? "next" : "prev"));
+      strip.appendChild(pill);
+    }
+  }
+
+  function flipToDate(nextDate, direction = "next") {
+    if (nextDate === app.date || app.flipping) return;
+    app.flipping = true;
+    const sheet = document.getElementById("diarySheet");
+    sheet.classList.remove("flip-next", "flip-prev");
+    void sheet.offsetWidth;
+    sheet.classList.add(direction === "next" ? "flip-next" : "flip-prev");
+    setTimeout(() => { app.date = nextDate; renderDiary(); renderStrip(); }, 230);
+    setTimeout(() => { sheet.classList.remove("flip-next", "flip-prev"); app.flipping = false; }, 510);
+  }
+
+  function renderDiary() {
+    const p = getPage(app.date);
+    document.getElementById("dateHeading").textContent = `📅 ${app.date}`;
+    document.getElementById("entryTitle").value = p.title || "";
+    document.getElementById("entryContent").value = p.content || "";
+    document.getElementById("entryLocation").value = p.location || "";
+    document.getElementById("entryHighlight").value = p.highlight || "";
+    const words = (p.content || "").trim() ? (p.content || "").trim().split(/\s+/).length : 0;
+    document.getElementById("saveStatus").textContent = `Saved · ${words} words`;
+
+    const syncedBox = document.getElementById("diarySyncedFollowupsBox");
+    const syncedList = document.getElementById("diarySyncedFollowups");
+    syncedList.innerHTML = "";
+    const dayDeadlines = app.tasks.filter((t) => t.dueDate === app.date);
+    const dayNbFu = app.notebook.filter((n) => n.tag === "followup" && n.followDate === app.date);
+    if (dayDeadlines.length || dayNbFu.length) {
+      syncedBox.style.display = "block";
+      dayDeadlines.forEach((t) => {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.innerHTML = `<div><strong>🎯 ${escapeHtml(t.title)}</strong><div style="font-size:0.72rem; color:var(--ink-muted);">${t.dueTime || ""} · ${t.status.toUpperCase()}</div></div><span class="badge ${t.status === "done" ? "badge-emerald" : "badge-indigo"}">${t.priority}</span>`;
+        syncedList.appendChild(div);
+      });
+      dayNbFu.forEach((n) => {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.innerHTML = `<div><strong>📒 ${escapeHtml(n.title)}</strong><div style="font-size:0.72rem; color:var(--ink-muted);">Follow Up · ${n.followTime || ""}</div></div>`;
+        syncedList.appendChild(div);
+      });
+    } else {
+      syncedBox.style.display = "none";
+    }
+
+    const tWrap = document.getElementById("tasksList");
+    tWrap.innerHTML = "";
+    (p.moments || []).filter((m) => m.category === "task").forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "list-item";
+      row.innerHTML = `<div><strong style="${item.done ? "text-decoration:line-through; opacity:0.6;" : ""}">${escapeHtml(item.text)}</strong><div style="font-size:0.72rem; color:var(--accent-teal);">⏰ ${item.reminderTime || "No time"}</div></div><button type="button" class="btn-soft" style="padding:3px 8px;">✕</button>`;
+      row.querySelector("button").addEventListener("click", () => {
+        p.moments = p.moments.filter((x) => x.id !== item.id);
+        saveEntry(app.date, p);
+        renderDiary(); renderExpenses();
+      });
+      tWrap.appendChild(row);
+    });
+
+    const gWrap = document.getElementById("photoGrid");
+    gWrap.innerHTML = "";
+    (p.photos || []).forEach((src) => {
+      const img = document.createElement("img");
+      img.src = src; img.className = "photo-item";
+      img.addEventListener("click", () => {
+        document.getElementById("lightboxPhoto").src = src;
+        document.getElementById("lightboxBackdrop").classList.add("open");
+      });
+      gWrap.appendChild(img);
+    });
+    const sc = document.getElementById("dlSelCount");
+    if (sc) sc.textContent = `${app.dlSelected.size} selected`;
+    updateModeCounts();
+  }
+
+  function renderNotebook() {
+    if (app.nbIndex >= app.notebook.length) app.nbIndex = Math.max(0, app.notebook.length - 1);
+    const strip = document.getElementById("nbPageStrip");
+    strip.innerHTML = "";
+    app.notebook.forEach((pg, i) => {
+      const pill = document.createElement("div");
+      pill.className = "day-pill" + (i === app.nbIndex ? " active" : "");
+      pill.style.background = i === app.nbIndex ? "var(--accent-amber)" : "";
+      pill.innerHTML = `<div style="font-size:0.68rem;">P${i + 1}</div><div style="font-size:0.72rem; font-weight:700; max-width:52px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(pg.title || "Note")}</div>`;
+      pill.addEventListener("click", () => flipNotebook(i, i > app.nbIndex ? "next" : "prev"));
+      strip.appendChild(pill);
+    });
+
+    const cur = app.notebook[app.nbIndex];
+    if (!cur) return;
+    document.getElementById("nbPageHeading").textContent = `📒 Page ${app.nbIndex + 1} / ${app.notebook.length}`;
+    document.getElementById("nbTitle").value = cur.title || "";
+    document.getElementById("nbTag").value = cur.tag || "general";
+    document.getElementById("nbContent").value = cur.content || "";
+    document.getElementById("nbFollowDate").value = cur.followDate || "";
+    document.getElementById("nbFollowTime").value = cur.followTime || "";
+    document.getElementById("nbFollowAlarm").checked = Boolean(cur.followAlarm);
+
+    document.getElementById("nbFollowUpBox").style.display = cur.tag === "followup" ? "block" : "none";
+    document.getElementById("nbTodoBox").style.display = cur.tag === "todo" ? "block" : "none";
+
+    const todoWrap = document.getElementById("nbTodoList");
+    todoWrap.innerHTML = "";
+    (cur.todos || []).forEach((td) => {
+      const row = document.createElement("div");
+      row.className = "list-item";
+      row.innerHTML = `<label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;"><input type="checkbox" ${td.done ? "checked" : ""} /><span style="${td.done ? "text-decoration:line-through; opacity:0.6;" : ""}">${escapeHtml(td.text)}</span></label><button type="button" class="btn-soft" style="padding:3px 8px;">✕</button>`;
+      row.querySelector("input").addEventListener("change", (e) => { td.done = e.target.checked; saveAllData(); renderNotebook(); });
+      row.querySelector("button").addEventListener("click", () => { cur.todos = cur.todos.filter((x) => x.id !== td.id); saveAllData(); renderNotebook(); });
+      todoWrap.appendChild(row);
+    });
+    updateModeCounts();
+  }
+
+  function flipNotebook(idx, dir = "next") {
+    if (idx < 0 || idx >= app.notebook.length || idx === app.nbIndex || app.flipping) return;
+    app.flipping = true;
+    const sheet = document.getElementById("nbSheet");
+    sheet.classList.remove("flip-next", "flip-prev");
+    void sheet.offsetWidth;
+    sheet.classList.add(dir === "next" ? "flip-next" : "flip-prev");
+    setTimeout(() => { app.nbIndex = idx; renderNotebook(); }, 230);
+    setTimeout(() => { sheet.classList.remove("flip-next", "flip-prev"); app.flipping = false; }, 510);
+  }
+
+  function isTaskOverdue(t) {
+    if (!t.dueDate || t.status === "done") return false;
+    return t.dueDate < todayKey();
+  }
+
+  function renderDeadlines() {
+    const today = todayKey();
+    const total = app.tasks.length;
+    const done = app.tasks.filter((t) => t.status === "done").length;
+    const overdue = app.tasks.filter((t) => isTaskOverdue(t)).length;
+    const dueToday = app.tasks.filter((t) => t.dueDate === today && t.status !== "done").length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    document.getElementById("kpiTotal").textContent = total;
+    document.getElementById("kpiOverdue").textContent = overdue;
+    document.getElementById("kpiToday").textContent = dueToday;
+    document.getElementById("kpiDone").textContent = done;
+    document.getElementById("dlCompletionBadge").textContent = `${pct}% Done`;
+    document.getElementById("dlProgressFill").style.width = `${pct}%`;
+
+    const list = document.getElementById("dlList");
+    list.innerHTML = "";
+    const filtered = app.tasks.filter((t) => {
+      if (app.dlFilter === "overdue") return isTaskOverdue(t);
+      if (app.dlFilter === "today") return t.dueDate === today && t.status !== "done";
+      if (app.dlFilter === "inprogress") return t.status === "inprogress";
+      if (app.dlFilter === "waiting") return t.status === "waiting";
+      if (app.dlFilter === "done") return t.status === "done";
+      return true;
+    }).sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
+
+    if (!filtered.length) {
+      list.innerHTML = `<div style="text-align:center; padding:22px; color:var(--ink-muted); font-size:0.86rem;">No deadlines in this view yet. Add one above!</div>`;
+      updateModeCounts();
+      return;
+    }
+
+    filtered.forEach((t) => {
+      const ov = isTaskOverdue(t);
+      const card = document.createElement("div");
+      card.className = `task-card prio-${t.priority || "medium"} status-${t.status || "todo"}`;
+      const prioBadge = t.priority === "high" ? "badge-rose" : t.priority === "low" ? "badge-emerald" : "badge-amber";
+      const logsHtml = (t.followUps || []).map((f) => `<div class="followup-entry"><strong>${escapeHtml(f.date)} ${escapeHtml(f.time || "")}</strong> — ${escapeHtml(f.note)}</div>`).join("");
+
+      const isSel = app.dlSelected.has(t.id);
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div style="display:flex; align-items:flex-start; gap:9px; flex:1;">
+            <input type="checkbox" data-act="sel" ${isSel ? "checked" : ""} style="margin-top:4px; width:16px; height:16px; cursor:pointer;" />
+            <div>
+              <div style="font-weight:700; font-size:0.96rem; ${t.status === "done" ? "text-decoration:line-through;" : ""}">${escapeHtml(t.title)}</div>
+              ${t.desc ? `<div style="font-size:0.8rem; color:var(--ink-muted); margin-top:2px;">${escapeHtml(t.desc)}</div>` : ""}
+            </div>
+          </div>
+          <span class="badge ${prioBadge}">${(t.priority || "med").toUpperCase()}</span>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center;">
+          ${t.dueDate ? `<span class="badge ${ov ? "badge-rose" : "badge-indigo"}">📅 ${t.dueDate} ${t.dueTime || ""} ${ov ? "· OVERDUE" : ""}</span>` : ""}
+          ${t.category ? `<span class="badge badge-amber">${escapeHtml(t.category)}</span>` : ""}
+          <span class="badge badge-emerald">${(t.status || "todo").toUpperCase()}</span>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
+          <button type="button" class="btn-soft" data-act="cycle" style="padding:5px 9px; font-size:0.74rem;">↻ Status</button>
+          <button type="button" class="btn-main indigo" data-act="log" style="padding:5px 9px; font-size:0.74rem;">+ Log Follow-Up</button>
+          <button type="button" class="btn-main rose" data-act="pdf" style="padding:5px 9px; font-size:0.74rem;">📄 PDF</button>
+          <button type="button" class="btn-main emerald" data-act="excel" style="padding:5px 9px; font-size:0.74rem;">📊 Excel</button>
+          <button type="button" class="btn-soft" data-act="wa" style="padding:5px 9px; font-size:0.74rem;">WhatsApp</button>
+          <button type="button" class="btn-soft" data-act="edit" style="padding:5px 9px; font-size:0.74rem;">✏️</button>
+          <button type="button" class="btn-soft" data-act="del" style="padding:5px 9px; font-size:0.74rem; color:var(--accent-rose);">🗑</button>
+        </div>
+
+        <div class="followup-log" style="display:${(t.followUps && t.followUps.length) ? "block" : "none"};">
+          <div style="font-weight:700; font-size:0.72rem; color:var(--accent-teal); margin-bottom:4px;">📋 Follow-Up History (${(t.followUps || []).length})</div>
+          ${logsHtml}
+        </div>
+      `;
+
+      card.querySelector('[data-act="cycle"]').addEventListener("click", () => {
+        const order = ["todo", "inprogress", "waiting", "done"];
+        t.status = order[(order.indexOf(t.status || "todo") + 1) % order.length];
+        saveAllData(); renderDeadlines(); renderDiary();
+      });
+
+      card.querySelector('[data-act="log"]').addEventListener("click", () => {
+        const note = prompt("Follow-Up note / അപ്ഡേറ്റ്:");
+        if (!note) return;
+        const nextDate = prompt("Next follow-up date (YYYY-MM-DD) or leave blank:", t.dueDate || todayKey());
+        t.followUps = t.followUps || [];
+        t.followUps.unshift({ date: todayKey(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), note });
+        if (nextDate && /^\d{4}-\d{2}-\d{2}$/.test(nextDate)) t.dueDate = nextDate;
+        saveAllData(); renderDeadlines(); renderDiary();
+      });
+
+      card.querySelector('[data-act="sel"]').addEventListener("change", (e) => {
+        if (e.target.checked) app.dlSelected.add(t.id); else app.dlSelected.delete(t.id);
+        const sc = document.getElementById("dlSelCount");
+        if (sc) sc.textContent = `${app.dlSelected.size} selected`;
+      });
+
+      card.querySelector('[data-act="pdf"]').addEventListener("click", () => {
+        exportDeadlinesPdf([t], t.title || "Deadline");
+      });
+      card.querySelector('[data-act="excel"]').addEventListener("click", () => {
+        exportDeadlinesExcel([t], t.title || "Deadline");
+      });
+
+      card.querySelector('[data-act="wa"]').addEventListener("click", () => {
+        const msg = `🎯 Deadline: ${t.title}\nStatus: ${t.status}\nPriority: ${t.priority}\nDue: ${t.dueDate || "-"} ${t.dueTime || ""}\n${t.desc || ""}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      });
+
+      card.querySelector('[data-act="edit"]').addEventListener("click", () => {
+        app.editingTaskId = t.id;
+        document.getElementById("dlTitle").value = t.title || "";
+        document.getElementById("dlDesc").value = t.desc || "";
+        document.getElementById("dlPriority").value = t.priority || "medium";
+        document.getElementById("dlStatus").value = t.status || "todo";
+        document.getElementById("dlCategory").value = t.category || "";
+        document.getElementById("dlDueDate").value = t.dueDate || "";
+        document.getElementById("dlDueTime").value = t.dueTime || "";
+        document.getElementById("dlAlarm").checked = Boolean(t.alarm);
+        document.getElementById("dlCancelEditBtn").style.display = "inline-block";
+        document.getElementById("dlSaveBtn").textContent = "Update Deadline";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      card.querySelector('[data-act="del"]').addEventListener("click", () => {
+        app.tasks = app.tasks.filter((x) => x.id !== t.id);
+        saveAllData(); renderDeadlines(); renderDiary();
+      });
+
+      list.appendChild(card);
+    });
+    updateModeCounts();
+  }
+
+
+  function formatDeadlinesText(items) {
+    return items.map((t, i) => {
+      const fu = (t.followUps || []).map((f) => `  • ${f.date} ${f.time || ""}: ${f.note}`).join("\n");
+      return `${i + 1}. ${t.title}\nStatus: ${(t.status || "todo").toUpperCase()} | Priority: ${(t.priority || "medium").toUpperCase()}\nDue: ${t.dueDate || "-"} ${t.dueTime || ""}${t.category ? " | Category: " + t.category : ""}${t.desc ? "\nDetails: " + t.desc : ""}${fu ? "\nFollow-Ups:\n" + fu : ""}`;
+    }).join("\n\n----------------------\n\n");
+  }
+
+
+  function exportDeadlinesExcel(items, fileNameBase) {
+    if (!items || !items.length) {
+      triggerPopup({ title: "⚠️ No Deadlines", message: "എക്സലിലേക്ക് മാറ്റാൻ ഡെഡ്‌ലൈനുകൾ ഒന്നും തിരഞ്ഞെടുത്തിട്ടില്ല." });
+      return;
+    }
+    const headers = ["No", "Title", "Description", "Priority", "Status", "Category", "Due Date", "Due Time", "Follow-Up History"];
+    const escCsv = (val) => `"${String(val || "").replace(/"/g, '""')}"`;
+    const rows = items.map((t, i) => {
+      const fu = (t.followUps || []).map((f) => `${f.date} ${f.time || ""}: ${f.note}`).join(" | ");
+      return [
+        i + 1,
+        escCsv(t.title),
+        escCsv(t.desc),
+        escCsv((t.priority || "medium").toUpperCase()),
+        escCsv((t.status || "todo").toUpperCase()),
+        escCsv(t.category),
+        escCsv(t.dueDate),
+        escCsv(t.dueTime),
+        escCsv(fu)
+      ].join(",");
+    });
+    const csvContent = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
+    const safeName = String(fileNameBase || "Deadlines_Report").replace(/[\\/:*?"<>|]/g, "_").trim() || "Deadlines_Report";
+    downloadBlob(`${safeName}.csv`, csvContent, "text/csv");
+  }
+
+  function exportDeadlinesPdf(items, headingText) {
+    if (!items || !items.length) {
+      triggerPopup({ title: "⚠️ No Deadlines", message: "No deadlines selected to export." });
+      return;
+    }
+    const cardsHtml = items.map((t, i) => {
+      const ov = isTaskOverdue(t);
+      const fuHtml = (t.followUps || []).map((f) => `<div style="margin:3px 0; font-size:12px; color:#334155;"><strong>${escapeHtml(f.date)} ${escapeHtml(f.time || "")}</strong> — ${escapeHtml(f.note)}</div>`).join("");
+      const prioColor = t.priority === "high" ? "#e11d48" : t.priority === "low" ? "#059669" : "#d97706";
+      return `
+        <div style="border:1px solid #cbd5e1; border-left:5px solid ${prioColor}; border-radius:10px; padding:12px 14px; margin-bottom:12px; page-break-inside:avoid;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <strong style="font-size:15px; color:#0f172a;">${i + 1}. ${escapeHtml(t.title)}</strong>
+            <span style="font-size:11px; font-weight:700; color:${prioColor}; border:1px solid ${prioColor}; padding:2px 8px; border-radius:999px;">${(t.priority || "medium").toUpperCase()}</span>
+          </div>
+          ${t.desc ? `<div style="font-size:13px; color:#475569; margin-top:4px;">${escapeHtml(t.desc)}</div>` : ""}
+          <div style="font-size:12px; color:#334155; margin-top:8px;">
+            <strong>Due:</strong> ${t.dueDate || "-"} ${t.dueTime || ""} ${ov ? '<span style="color:#e11d48; font-weight:700;">(OVERDUE)</span>' : ""}
+            &nbsp;|&nbsp; <strong>Status:</strong> ${(t.status || "todo").toUpperCase()}
+            ${t.category ? `&nbsp;|&nbsp; <strong>Category:</strong> ${escapeHtml(t.category)}` : ""}
+          </div>
+          ${fuHtml ? `<div style="margin-top:8px; padding:8px; background:#f8fafc; border-radius:8px; border:1px dashed #cbd5e1;"><div style="font-size:11px; font-weight:700; color:#0f766e; margin-bottom:4px;">Follow-Up History</div>${fuHtml}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    const w = window.open("", "_blank");
+    if (!w) {
+      triggerPopup({ title: "⚠️ Popup Blocked", message: "Please allow popups in your browser to generate PDF." });
+      return;
+    }
+    w.document.write(`<!DOCTYPE html><html lang="ml"><head><meta charset="utf-8"><title>${escapeHtml(headingText || "Deadlines Report")}</title></head><body style="font-family:system-ui,-apple-system,sans-serif; padding:24px; color:#0f172a;">
+      <div style="border-bottom:2px solid #0f766e; padding-bottom:10px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h2 style="margin:0; color:#0f766e;">${escapeHtml(headingText || "Deadline Report")}</h2>
+          <div style="font-size:12px; color:#64748b;">Generated: ${todayKey()} · Total: ${items.length} deadline(s)</div>
+        </div>
+      </div>
+      ${cardsHtml}
+      <script>window.onload = function(){ window.print(); };<\/script>
+    </body></html>`);
+    w.document.close();
+  }
+
+  function clearDlForm() {
+    app.editingTaskId = null;
+    ["dlTitle", "dlDesc", "dlCategory", "dlDueDate", "dlDueTime"].forEach((id) => document.getElementById(id).value = "");
+    document.getElementById("dlPriority").value = "medium";
+    document.getElementById("dlStatus").value = "todo";
+    document.getElementById("dlCancelEditBtn").style.display = "none";
+    document.getElementById("dlSaveBtn").textContent = "+ Save Deadline";
+  }
+
+  function renderCalendar() {
+    const dt = new Date(app.calYear, app.calMonth, 1);
+    document.getElementById("calLabel").textContent = dt.toLocaleDateString(app.lang === "ml" ? "ml-IN" : "en-US", { month: "long", year: "numeric" });
+    const grid = document.getElementById("calGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i < dt.getDay(); i++) grid.appendChild(document.createElement("div"));
+    const totalDays = new Date(app.calYear, app.calMonth + 1, 0).getDate();
+    for (let d = 1; d <= totalDays; d++) {
+      const dk = `${app.calYear}-${String(app.calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const hasDiary = Boolean(app.entries[dk] && (app.entries[dk].content || app.entries[dk].title));
+      const hasTask = app.tasks.some((t) => t.dueDate === dk) || app.notebook.some((n) => n.followDate === dk);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day-pill" + (dk === app.date ? " active" : "");
+      btn.style.minWidth = "0";
+      btn.innerHTML = `<div>${d}</div><div style="display:flex; gap:3px; justify-content:center; margin-top:3px; height:6px;">${hasDiary ? '<span style="width:5px;height:5px;border-radius:50%;background:var(--accent-teal);"></span>' : ""}${hasTask ? '<span style="width:5px;height:5px;border-radius:50%;background:var(--accent-indigo);"></span>' : ""}</div>`;
+      btn.addEventListener("click", () => { app.date = dk; renderCalendar(); });
+      grid.appendChild(btn);
+    }
+
+    const p = app.entries[app.date] || {};
+    const dtTasks = app.tasks.filter((t) => t.dueDate === app.date);
+    document.getElementById("calPreviewBox").innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong>📅 ${app.date}</strong>
+        <button type="button" class="btn-main" style="padding:5px 10px; font-size:0.74rem;" id="openCalDayBtn">Open Diary</button>
+      </div>
+      <div style="font-size:0.82rem; color:var(--ink-muted);">${escapeHtml(p.title || "(No diary title)")}</div>
+      ${dtTasks.length ? `<div style="margin-top:6px; font-size:0.78rem; color:var(--accent-indigo); font-weight:600;">🎯 ${dtTasks.length} Deadline(s): ${dtTasks.map((x) => escapeHtml(x.title)).join(", ")}</div>` : ""}
+    `;
+    document.getElementById("openCalDayBtn").addEventListener("click", () => {
+      openView("today"); switchMode("diary"); renderAll();
+    });
+  }
+
+  function getTimelineItems() {
+    const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+    const from = document.getElementById("tlFrom").value;
+    const to = document.getElementById("tlTo").value;
+
+    if (app.tlMode === "diary") {
+      return Object.keys(app.entries).sort().reverse().filter((dk) => {
+        if (from && dk < from) return false;
+        if (to && dk > to) return false;
+        const e = app.entries[dk];
+        if (!e || (!e.title && !e.content && !e.highlight)) return false;
+        const hay = `${dk} ${e.title || ""} ${e.content || ""} ${e.location || ""}`.toLowerCase();
+        return !q || hay.includes(q);
+      }).map((dk) => ({
+        id: "d:" + dk, date: dk,
+        title: app.entries[dk].title || "(Diary Entry)",
+        body: app.entries[dk].content || app.entries[dk].highlight || "",
+        onOpen: () => { app.date = dk; openView("today"); switchMode("diary"); renderAll(); }
+      }));
+    }
+
+    if (app.tlMode === "notebook") {
+      return app.notebook.map((n, i) => ({ n, i })).filter(({ n }) => {
+        const hay = `${n.title || ""} ${n.content || ""} ${n.tag || ""}`.toLowerCase();
+        return !q || hay.includes(q);
+      }).map(({ n, i }) => ({
+        id: "n:" + n.id, date: (n.updatedAt || "").slice(0, 10),
+        title: n.title || `Notebook Page ${i + 1}`,
+        body: `[${n.tag}] ${n.content || ""}`,
+        onOpen: () => { app.nbIndex = i; openView("today"); switchMode("notebook"); renderAll(); }
+      }));
+    }
+
+    return app.tasks.filter((t) => {
+      if (from && t.dueDate && t.dueDate < from) return false;
+      if (to && t.dueDate && t.dueDate > to) return false;
+      const hay = `${t.title || ""} ${t.desc || ""} ${t.category || ""} ${t.status || ""}`.toLowerCase();
+      return !q || hay.includes(q);
+    }).map((t) => ({
+      id: "t:" + t.id, date: t.dueDate || "-",
+      title: `🎯 ${t.title} (${t.status})`,
+      body: `${t.priority.toUpperCase()} · ${t.desc || ""}`,
+      onOpen: () => { openView("today"); switchMode("tasks"); renderDeadlines(); }
+    }));
+  }
+
+  function renderTimeline() {
+    const items = getTimelineItems();
+    const out = document.getElementById("timelineList");
+    out.innerHTML = "";
+    items.forEach((it) => {
+      const checked = app.tlSelected.has(it.id);
+      const card = document.createElement("div");
+      card.className = "list-item";
+      card.innerHTML = `
+        <div style="display:flex; gap:9px; align-items:flex-start; flex:1;">
+          <input type="checkbox" ${checked ? "checked" : ""} style="margin-top:4px;" />
+          <div style="cursor:pointer; flex:1;">
+            <strong>${escapeHtml(it.date)} · ${escapeHtml(it.title)}</strong>
+            <div style="font-size:0.78rem; color:var(--ink-muted);">${escapeHtml(it.body.slice(0, 110))}</div>
+          </div>
+        </div>
+      `;
+      card.querySelector("input").addEventListener("change", (e) => {
+        if (e.target.checked) app.tlSelected.add(it.id); else app.tlSelected.delete(it.id);
+        document.getElementById("tlSelCount").textContent = `${app.tlSelected.size} selected`;
+      });
+      card.querySelector("div > div").addEventListener("click", it.onOpen);
+      out.appendChild(card);
+    });
+    if (!items.length) out.innerHTML = `<div style="font-size:0.84rem; color:var(--ink-muted);">No matching items.</div>`;
+    document.getElementById("tlSelCount").textContent = `${app.tlSelected.size} selected`;
+  }
+
+  function getSelectedOrAllTimelineText() {
+    const items = getTimelineItems();
+    const chosen = app.tlSelected.size ? items.filter((i) => app.tlSelected.has(i.id)) : items;
+    return chosen.map((i) => `📅 ${i.date}\n${i.title}\n${i.body}\n----------------`).join("\n");
+  }
+
+  function renderExpenses() {
+    let total = 0, daySum = 0;
+    const list = document.getElementById("expenseList");
+    list.innerHTML = "";
+    Object.keys(app.entries).sort().reverse().forEach((dk) => {
+      (app.entries[dk].moments || []).filter((m) => m.category === "expense").forEach((m) => {
+        const amt = parseFloat(m.amount) || 0;
+        total += amt; if (dk === app.date) daySum += amt;
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `<div><strong>${dk} · ${escapeHtml(m.text)}</strong></div><strong>${amt.toFixed(2)}</strong>`;
+        list.appendChild(row);
+      });
+    });
+    document.getElementById("totalExpenseBadge").textContent = `Total: ${total.toFixed(2)}`;
+    document.getElementById("dayExpenseText").textContent = `Date (${app.date}): ${daySum.toFixed(2)}`;
+  }
+
+  function downloadBlob(filename, content, mime) {
+    const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function openView(name) {
+    document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.getElementById("view-" + name).classList.add("active");
+    const btn = document.querySelector(`.tab-btn[data-view="${name}"]`);
+    if (btn) btn.classList.add("active");
+    if (name === "calendar") renderCalendar();
+    if (name === "history") renderTimeline();
+    if (name === "expenses") renderExpenses();
+  }
+
+  function renderAll() {
+    applyLang();
+    renderStrip();
+    renderDiary();
+    renderNotebook();
+    renderDeadlines();
+    renderCalendar();
+    renderTimeline();
+    renderExpenses();
+    document.getElementById("gmailBackupId").value = app.gmailId;
+    document.getElementById("gmailStatusText").textContent = app.gmailId ? `✅ Connected: ${app.gmailId}` : "Gmail ID not connected yet.";
+    document.getElementById("phoneMemInfo").textContent = `${Object.keys(app.entries).length} diary days · ${app.notebook.length} notebook pages · ${app.tasks.length} deadlines saved.`;
+  }
+
+  // Event Listeners
+  document.querySelectorAll(".mode-card").forEach((c) => c.addEventListener("click", () => switchMode(c.dataset.mode)));
+  document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => openView(b.dataset.view)));
+
+  ["entryTitle", "entryContent", "entryLocation", "entryHighlight"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", () => {
+      const p = getPage(app.date);
+      p.title = document.getElementById("entryTitle").value;
+      p.content = document.getElementById("entryContent").value;
+      p.location = document.getElementById("entryLocation").value;
+      p.highlight = document.getElementById("entryHighlight").value;
+      p.updatedAt = new Date().toISOString();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => { saveEntry(app.date, p); updateModeCounts(); }, 200);
+    });
+  });
+
+  document.getElementById("addMomentBtn").addEventListener("click", () => {
+    const text = document.getElementById("momentText").value.trim();
+    const category = document.getElementById("momentCat").value;
+    const reminderTime = document.getElementById("momentTime").value;
+    const amount = document.getElementById("momentAmt").value;
+    if (!text && !amount) return;
+    const p = getPage(app.date);
+    p.moments = p.moments || [];
+    p.moments.push({ id: "m-" + Date.now(), text: text || category, category, reminderTime, amount, alarmEnabled: category === "task" && document.getElementById("momentAlarm").checked, done: false });
+    document.getElementById("momentText").value = ""; document.getElementById("momentAmt").value = "";
+    saveEntry(app.date, p); renderDiary(); renderExpenses();
+  });
+
+  document.getElementById("photoPickBtn").addEventListener("click", () => document.getElementById("photoFile").click());
+  document.getElementById("photoFile").addEventListener("change", (e) => {
+    const p = getPage(app.date); p.photos = p.photos || [];
+    Array.from(e.target.files || []).forEach((file) => {
+      const r = new FileReader();
+      r.onload = (ev) => { p.photos.push(ev.target.result); saveEntry(app.date, p); renderDiary(); };
+      r.readAsDataURL(file);
+    });
+    e.target.value = "";
+  });
+
+  document.getElementById("cornerPeel").addEventListener("click", () => flipToDate(addDays(app.date, 1), "next"));
+  document.getElementById("prevPageBtn").addEventListener("click", () => flipToDate(addDays(app.date, -1), "prev"));
+  document.getElementById("nextPageBtn").addEventListener("click", () => flipToDate(addDays(app.date, 1), "next"));
+
+  ["nbTitle", "nbTag", "nbContent", "nbFollowDate", "nbFollowTime", "nbFollowAlarm"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", () => {
+      const cur = app.notebook[app.nbIndex]; if (!cur) return;
+      cur.title = document.getElementById("nbTitle").value;
+      cur.tag = document.getElementById("nbTag").value;
+      cur.content = document.getElementById("nbContent").value;
+      cur.followDate = document.getElementById("nbFollowDate").value;
+      cur.followTime = document.getElementById("nbFollowTime").value;
+      cur.followAlarm = document.getElementById("nbFollowAlarm").checked;
+      cur.updatedAt = new Date().toISOString();
+      document.getElementById("nbFollowUpBox").style.display = cur.tag === "followup" ? "block" : "none";
+      document.getElementById("nbTodoBox").style.display = cur.tag === "todo" ? "block" : "none";
+      saveAllData();
+    });
+  });
+
+  document.getElementById("nbTodoAddBtn").addEventListener("click", () => {
+    const val = document.getElementById("nbTodoInput").value.trim(); if (!val) return;
+    const cur = app.notebook[app.nbIndex]; cur.todos = cur.todos || [];
+    cur.todos.push({ id: "td-" + Date.now(), text: val, done: false });
+    document.getElementById("nbTodoInput").value = "";
+    saveAllData(); renderNotebook();
+  });
+
+  document.getElementById("nbAddPageBtn").addEventListener("click", () => {
+    app.notebook.push({ id: "nb-" + Date.now(), title: `Page ${app.notebook.length + 1}`, tag: "notes", content: "", todos: [], updatedAt: new Date().toISOString() });
+    app.nbIndex = app.notebook.length - 1; saveAllData(); renderNotebook();
+  });
+  document.getElementById("nbDelPageBtn").addEventListener("click", () => {
+    if (app.notebook.length <= 1) return;
+    app.notebook.splice(app.nbIndex, 1); app.nbIndex = Math.max(0, app.nbIndex - 1); saveAllData(); renderNotebook();
+  });
+  document.getElementById("nbCornerPeel").addEventListener("click", () => flipNotebook(app.nbIndex + 1, "next"));
+  document.getElementById("nbPrevBtn").addEventListener("click", () => flipNotebook(app.nbIndex - 1, "prev"));
+  document.getElementById("nbNextBtn").addEventListener("click", () => flipNotebook(app.nbIndex + 1, "next"));
+
+  document.getElementById("dlSaveBtn").addEventListener("click", () => {
+    const title = document.getElementById("dlTitle").value.trim(); if (!title) return;
+    const obj = {
+      id: app.editingTaskId || ("dl-" + Date.now()),
+      title,
+      desc: document.getElementById("dlDesc").value.trim(),
+      priority: document.getElementById("dlPriority").value,
+      status: document.getElementById("dlStatus").value,
+      category: document.getElementById("dlCategory").value.trim(),
+      dueDate: document.getElementById("dlDueDate").value,
+      dueTime: document.getElementById("dlDueTime").value,
+      alarm: document.getElementById("dlAlarm").checked,
+      followUps: []
+    };
+    if (app.editingTaskId) {
+      const idx = app.tasks.findIndex((x) => x.id === app.editingTaskId);
+      if (idx >= 0) { obj.followUps = app.tasks[idx].followUps || []; app.tasks[idx] = obj; }
+    } else {
+      app.tasks.unshift(obj);
+    }
+    clearDlForm(); saveAllData(); renderDeadlines(); renderDiary();
+  });
+  document.getElementById("dlCancelEditBtn").addEventListener("click", clearDlForm);
+
+  document.getElementById("dlSelectAllBtn").addEventListener("click", () => {
+    app.tasks.forEach((t) => app.dlSelected.add(t.id));
+    renderDeadlines();
+  });
+  document.getElementById("dlClearSelBtn").addEventListener("click", () => {
+    app.dlSelected.clear();
+    renderDeadlines();
+  });
+  document.getElementById("dlShareSelPdfBtn").addEventListener("click", () => {
+    const sel = app.tasks.filter((t) => app.dlSelected.has(t.id));
+    if (!sel.length) {
+      triggerPopup({ title: "⚠️ Select Deadline", message: "ദയവായി കുറഞ്ഞത് ഒരു ഡെഡ്‌ലൈൻ എങ്കിലും ടിക്ക് (Select) ചെയ്യുക." });
+      return;
+    }
+    exportDeadlinesPdf(sel, sel.length === 1 ? sel[0].title : `Selected Deadlines (${sel.length})`);
+  });
+  document.getElementById("dlShareSelWaBtn").addEventListener("click", () => {
+    const sel = app.tasks.filter((t) => app.dlSelected.has(t.id));
+    if (!sel.length) {
+      triggerPopup({ title: "⚠️ Select Deadline", message: "ദയവായി കുറഞ്ഞത് ഒരു ഡെഡ്‌ലൈൻ എങ്കിലും ടിക്ക് (Select) ചെയ്യുക." });
+      return;
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent("🎯 Deadlines:\n\n" + formatDeadlinesText(sel))}`, "_blank");
+  });
+  document.getElementById("dlShareAllPdfBtn").addEventListener("click", () => {
+    exportDeadlinesPdf(app.tasks, "All Deadlines Report");
+  });
+  
+  document.getElementById("dlShareSelExcelBtn").addEventListener("click", () => {
+    const sel = app.tasks.filter((t) => app.dlSelected.has(t.id));
+    if (!sel.length) {
+      triggerPopup({ title: "⚠️ Select Deadline", message: "ദയവായി കുറഞ്ഞത് ഒരു ഡെഡ്‌ലൈൻ എങ്കിലും ടിക്ക് (Select) ചെയ്യുക." });
+      return;
+    }
+    exportDeadlinesExcel(sel, sel.length === 1 ? sel[0].title : `Selected_Deadlines_${sel.length}`);
+  });
+  document.getElementById("dlShareAllExcelBtn").addEventListener("click", () => {
+    if (!app.tasks.length) {
+      triggerPopup({ title: "⚠️ No Deadlines", message: "No deadlines to export." });
+      return;
+    }
+    exportDeadlinesExcel(app.tasks, "All_Deadlines_Report");
+  });
+
+  document.getElementById("dlShareAllWaBtn").addEventListener("click", () => {
+    if (!app.tasks.length) {
+      triggerPopup({ title: "⚠️ No Deadlines", message: "No deadlines to share." });
+      return;
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent("🎯 All Deadlines:\n\n" + formatDeadlinesText(app.tasks))}`, "_blank");
+  });
+
+  document.querySelectorAll("[data-dlfilter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      app.dlFilter = btn.dataset.dlfilter;
+      document.querySelectorAll("[data-dlfilter]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderDeadlines();
+    });
+  });
+
+  document.getElementById("calPrev").addEventListener("click", () => { app.calMonth--; if (app.calMonth < 0) { app.calMonth = 11; app.calYear--; } renderCalendar(); });
+  document.getElementById("calNext").addEventListener("click", () => { app.calMonth++; if (app.calMonth > 11) { app.calMonth = 0; app.calYear++; } renderCalendar(); });
+
+  document.querySelectorAll("[data-tl]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      app.tlMode = btn.dataset.tl; app.tlSelected.clear();
+      document.querySelectorAll("[data-tl]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderTimeline();
+    });
+  });
+  ["searchBox", "tlFrom", "tlTo"].forEach((id) => document.getElementById(id).addEventListener("input", renderTimeline));
+  document.getElementById("tlSelectAllBtn").addEventListener("click", () => { getTimelineItems().forEach((i) => app.tlSelected.add(i.id)); renderTimeline(); });
+  document.getElementById("tlClearSelBtn").addEventListener("click", () => { app.tlSelected.clear(); renderTimeline(); });
+  document.getElementById("tlShareWaBtn").addEventListener("click", () => window.open(`https://wa.me/?text=${encodeURIComponent(getSelectedOrAllTimelineText())}`, "_blank"));
+  document.getElementById("tlShareWordBtn").addEventListener("click", () => downloadBlob(`HFS_Daily_Diary_Timeline_${todayKey()}.doc`, `<html><head><meta charset="utf-8"></head><body><pre style="font-family:sans-serif;white-space:pre-wrap;">${escapeHtml(getSelectedOrAllTimelineText())}</pre></body></html>`, "application/msword"));
+  document.getElementById("tlSharePdfBtn").addEventListener("click", () => {
+    const w = window.open("", "_blank");
+    w.document.write(`<html><head><meta charset="utf-8"><title>Timeline PDF</title></head><body><h2>Timeline Report</h2><pre style="font-family:sans-serif;white-space:pre-wrap;">${escapeHtml(getSelectedOrAllTimelineText())}</pre><script>window.print();<\/script></body></html>`);
+    w.document.close();
+  });
+
+  document.getElementById("refreshMemBtn").addEventListener("click", () => { renderAll(); triggerPopup({ title: "🔄 Synced", message: "Memory synchronized." }); });
+  document.getElementById("saveJsonBtn").addEventListener("click", () => downloadBlob(`dinacharyam-backup-${todayKey()}.json`, JSON.stringify({ entries: app.entries, notebook: app.notebook, tasks: app.tasks }, null, 2), "application/json"));
+  document.getElementById("loadJsonBtn").addEventListener("click", () => document.getElementById("jsonInput").click());
+  document.getElementById("jsonInput").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = (ev) => { importJsonText(ev.target.result); };
+    r.readAsText(file); e.target.value = "";
+  });
+  document.getElementById("pasteImportBtn").addEventListener("click", () => importJsonText(document.getElementById("pasteJsonArea").value));
+
+  function importJsonText(raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed.entries) Object.assign(app.entries, parsed.entries);
+      else if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) Object.assign(app.entries, parsed);
+      if (Array.isArray(parsed.notebook)) app.notebook = parsed.notebook;
+      if (Array.isArray(parsed.tasks)) app.tasks = parsed.tasks;
+      saveAllData(); renderAll();
+      triggerPopup({ title: "✅ Imported", message: "Old diary data imported successfully." });
+    } catch (_) { triggerPopup({ title: "⚠️ Error", message: "Invalid JSON format." }); }
+  }
+
+  document.getElementById("connectGmailBtn").addEventListener("click", () => {
+    app.gmailId = document.getElementById("gmailBackupId").value.trim();
+    localStorage.setItem(LS_GMAIL, app.gmailId); renderAll();
+  });
+  document.getElementById("sendBackupGmailBtn").addEventListener("click", () => {
+    window.location.href = `mailto:${encodeURIComponent(app.gmailId)}?subject=${encodeURIComponent("HFS Daily Diary Backup " + todayKey())}&body=${encodeURIComponent(JSON.stringify({ entries: app.entries, tasks: app.tasks }).slice(0, 3500))}`;
+  });
+  document.getElementById("sendWordGmailBtn").addEventListener("click", () => {
+    exportWord(true);
+    window.location.href = `mailto:${encodeURIComponent(app.gmailId)}?subject=${encodeURIComponent("HFS Daily Diary " + todayKey())}&body=${encodeURIComponent(getSelectedOrAllTimelineText().slice(0, 3000))}`;
+  });
+
+  function exportWord(all) {
+    const keys = all ? Object.keys(app.entries).sort() : [app.date];
+    const html = `<html><head><meta charset="utf-8"></head><body><h1>HFS Daily Diary</h1>${keys.map((k) => `<h2>${k} — ${escapeHtml((app.entries[k]||{}).title || "")}</h2><p>${escapeHtml((app.entries[k]||{}).content || "").replace(/\n/g,"<br>")}</p>`).join("")}</body></html>`;
+    downloadBlob(`HFS_Daily_Diary_${all ? "All" : app.date}.doc`, html, "application/msword");
+  }
+  document.getElementById("exportAllWordBtn").addEventListener("click", () => exportWord(true));
+  document.getElementById("exportDayWordBtn").addEventListener("click", () => exportWord(false));
+  document.getElementById("saveMdBtn").addEventListener("click", () => downloadBlob(`HFS_Daily_Diary_${todayKey()}.md`, getSelectedOrAllTimelineText(), "text/markdown"));
+
+  // --- Category-wise CSV Sample, Export & Import Helpers ---
+  function csvEsc(val) {
+    return `"${String(val == null ? "" : val).replace(/"/g, '""')}"`;
+  }
+
+  function parseCsv(text) {
+    const rows = [];
+    let row = [], cell = "", inQuotes = false;
+    const clean = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i], next = clean[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQuotes = false;
+        else cell += ch;
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ",") { row.push(cell.trim()); cell = ""; }
+        else if (ch === "\n") {
+          row.push(cell.trim());
+          if (row.some((v) => v !== "")) rows.push(row);
+          row = []; cell = "";
+        } else cell += ch;
+      }
+    }
+    row.push(cell.trim());
+    if (row.some((v) => v !== "")) rows.push(row);
+    return rows;
+  }
+
+  // 1. Diary Sample / Export / Import
+  document.getElementById("sampleDiaryBtn").addEventListener("click", () => {
+    const csv = "\uFEFFDate,Title,Content,Location,Highlight\n" +
+      `${todayKey()},"Sample Day Title","Sample diary notes here...","Dubai","Best moment of the day"\n`;
+    downloadBlob("Diary_Sample_Format.csv", csv, "text/csv");
+  });
+  document.getElementById("exportDiaryCsvBtn").addEventListener("click", () => {
+    const keys = Object.keys(app.entries).sort();
+    const lines = ["Date,Title,Content,Location,Highlight"];
+    keys.forEach((k) => {
+      const e = app.entries[k] || {};
+      lines.push([csvEsc(k), csvEsc(e.title), csvEsc(e.content), csvEsc(e.location), csvEsc(e.highlight)].join(","));
+    });
+    downloadBlob(`Diary_Export_${todayKey()}.csv`, "\uFEFF" + lines.join("\n"), "text/csv");
+  });
+  document.getElementById("importDiaryBtn").addEventListener("click", () => document.getElementById("importDiaryFile").click());
+  document.getElementById("importDiaryFile").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      const rows = parseCsv(ev.target.result);
+      let count = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const [dt, title, content, location, highlight] = rows[i];
+        if (!dt) continue;
+        const dk = dt.slice(0, 10);
+        const existing = getPage(dk);
+        existing.title = title || existing.title;
+        existing.content = content || existing.content;
+        existing.location = location || existing.location;
+        existing.highlight = highlight || existing.highlight;
+        existing.updatedAt = new Date().toISOString();
+        app.entries[dk] = existing;
+        count++;
+      }
+      saveAllData(); renderAll();
+      triggerPopup({ title: "✅ Diary Imported", message: `${count} diary record(s) imported successfully.` });
+    };
+    r.readAsText(file, "utf-8"); e.target.value = "";
+  });
+
+  // 2. Notebook Sample / Export / Import
+  document.getElementById("sampleNbBtn").addEventListener("click", () => {
+    const csv = "\uFEFFTitle,Tag,Content,FollowUpDate,FollowUpTime\n" +
+      `"Meeting Notes","notes","Discussed monthly sales targets","",""\n` +
+      `"Client Follow-Up","followup","Call client regarding quotation","${todayKey()}","10:30"\n`;
+    downloadBlob("Notebook_Sample_Format.csv", csv, "text/csv");
+  });
+  document.getElementById("exportNbCsvBtn").addEventListener("click", () => {
+    const lines = ["Title,Tag,Content,FollowUpDate,FollowUpTime"];
+    app.notebook.forEach((n) => {
+      lines.push([csvEsc(n.title), csvEsc(n.tag), csvEsc(n.content), csvEsc(n.followDate), csvEsc(n.followTime)].join(","));
+    });
+    downloadBlob(`Notebook_Export_${todayKey()}.csv`, "\uFEFF" + lines.join("\n"), "text/csv");
+  });
+  document.getElementById("importNbBtn").addEventListener("click", () => document.getElementById("importNbFile").click());
+  document.getElementById("importNbFile").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      const rows = parseCsv(ev.target.result);
+      let count = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const [title, tag, content, followDate, followTime] = rows[i];
+        if (!title && !content) continue;
+        app.notebook.push({
+          id: "nb-" + Date.now() + "-" + i,
+          title: title || `Page ${app.notebook.length + 1}`,
+          tag: ["general", "notes", "followup", "todo"].includes((tag || "").toLowerCase()) ? tag.toLowerCase() : "notes",
+          content: content || "",
+          followDate: followDate || "",
+          followTime: followTime || "",
+          followAlarm: Boolean(followDate && followTime),
+          todos: [],
+          updatedAt: new Date().toISOString()
+        });
+        count++;
+      }
+      saveAllData(); renderAll();
+      triggerPopup({ title: "✅ Notebook Imported", message: `${count} notebook page(s) imported successfully.` });
+    };
+    r.readAsText(file, "utf-8"); e.target.value = "";
+  });
+
+  // 3. Deadlines Sample / Export / Import
+  document.getElementById("sampleDlBtn").addEventListener("click", () => {
+    const csv = "\uFEFFTitle,Description,Priority,Status,Category,DueDate,DueTime\n" +
+      `"Submit Monthly Report","Send PDF summary to manager","high","todo","Work","${todayKey()}","17:00"\n`;
+    downloadBlob("Deadlines_Sample_Format.csv", csv, "text/csv");
+  });
+  document.getElementById("exportDlCsvBtn").addEventListener("click", () => {
+    const lines = ["Title,Description,Priority,Status,Category,DueDate,DueTime"];
+    app.tasks.forEach((t) => {
+      lines.push([csvEsc(t.title), csvEsc(t.desc), csvEsc(t.priority), csvEsc(t.status), csvEsc(t.category), csvEsc(t.dueDate), csvEsc(t.dueTime)].join(","));
+    });
+    downloadBlob(`Deadlines_Export_${todayKey()}.csv`, "\uFEFF" + lines.join("\n"), "text/csv");
+  });
+  document.getElementById("importDlBtn").addEventListener("click", () => document.getElementById("importDlFile").click());
+  document.getElementById("importDlFile").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      const rows = parseCsv(ev.target.result);
+      let count = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const [title, desc, priority, status, category, dueDate, dueTime] = rows[i];
+        if (!title) continue;
+        app.tasks.unshift({
+          id: "dl-" + Date.now() + "-" + i,
+          title: title,
+          desc: desc || "",
+          priority: ["high", "medium", "low"].includes((priority || "").toLowerCase()) ? priority.toLowerCase() : "medium",
+          status: ["todo", "inprogress", "waiting", "done"].includes((status || "").toLowerCase()) ? status.toLowerCase() : "todo",
+          category: category || "",
+          dueDate: dueDate || "",
+          dueTime: dueTime || "",
+          alarm: Boolean(dueDate && dueTime),
+          followUps: []
+        });
+        count++;
+      }
+      saveAllData(); renderAll();
+      triggerPopup({ title: "✅ Deadlines Imported", message: `${count} deadline(s) imported successfully.` });
+    };
+    r.readAsText(file, "utf-8"); e.target.value = "";
+  });
+
+
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    app.dark = !app.dark; document.body.classList.toggle("dark-theme", app.dark);
+    localStorage.setItem(LS_PREFS, JSON.stringify({ dark: app.dark, lang: app.lang }));
+  });
+  document.getElementById("langToggle").addEventListener("click", () => {
+    app.lang = app.lang === "ml" ? "en" : "ml";
+    localStorage.setItem(LS_PREFS, JSON.stringify({ dark: app.dark, lang: app.lang }));
+    renderAll();
+  });
+  document.getElementById("popupBtn").addEventListener("click", () => triggerPopup({ title: "🔔 HFS Daily Diary", message: "Web app ready on all browsers!" }));
+  document.getElementById("closePopupBtn").addEventListener("click", () => document.getElementById("popupBackdrop").classList.remove("open"));
+  document.getElementById("closeLightboxBtn").addEventListener("click", () => document.getElementById("lightboxBackdrop").classList.remove("open"));
+
+  setInterval(() => {
+    const now = new Date();
+    const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const today = todayKey();
+    app.tasks.forEach((t) => {
+      if (t.alarm && t.status !== "done" && t.dueDate === today && t.dueTime === hm) {
+        const key = `${t.id}_${hm}`;
+        if (!app.fired[key]) { app.fired[key] = true; triggerPopup({ title: "🎯 Deadline Alarm", message: t.title, clock: hm }); }
+      }
+    });
+  }, 15000);
+
+  (async function boot() {
+    await loadAllData();
+    if (app.dark) document.body.classList.add("dark-theme");
+    renderAll();
+  })();
+})();
+</script>
+</body>
+</html>
