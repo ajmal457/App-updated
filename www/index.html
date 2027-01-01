@@ -1081,8 +1081,29 @@
     document.getElementById("confirmPopupYesBtn").style.display = "";
     document.getElementById("popupBackdrop").classList.add("open");
   }
+  function isNativeApp() {
+    return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  }
+  // Android app: write the file to the app cache, then open the share sheet
+  async function saveNative(filename, base64) {
+    try {
+      const { Filesystem, Share } = window.Capacitor.Plugins;
+      const safeName = filename.replace(/[\\/:*?"<>|]/g, "-");
+      const file = await Filesystem.writeFile({ path: safeName, data: base64, directory: "CACHE" });
+      await Share.share({ title: safeName, files: [file.uri] });
+    } catch (err) {
+      const msg = String((err && err.message) || err);
+      if (!/cancel/i.test(msg)) alert("Export failed: " + msg);
+    }
+  }
   function downloadBlob(filename, content, mime) {
     const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+    if (isNativeApp()) {
+      const reader = new FileReader();
+      reader.onload = () => saveNative(filename, String(reader.result).split(",")[1]);
+      reader.readAsDataURL(blob);
+      return;
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = filename;
     document.body.appendChild(a); a.click();
@@ -1664,7 +1685,8 @@ Follow-Up: ${m.followUp}`)}`, "_blank"));
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.aoa_to_sheet(aoaRows);
         XLSX.utils.book_append_sheet(wb, ws, sheetName);
-        XLSX.writeFile(wb, filename);
+        if (isNativeApp()) saveNative(filename, XLSX.write(wb, { bookType: "xlsx", type: "base64" }));
+        else XLSX.writeFile(wb, filename);
         return;
       } catch (_) {}
     }
