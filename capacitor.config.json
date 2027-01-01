@@ -1,6 +1,6 @@
 {
   "appId": "com.hfs.dinacharyam",
-  "appName": "ദിനചര്യം",
+  "appName": "HFS Daily Diary",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
