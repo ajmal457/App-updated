@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0f766e" />
+<title>HFS Daily Diary, Notebook & Deadline Follow-Up (v27 Timeline Delete)</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --diary-paper: #f4ebd0;
+    --diary-paper-strong: #f8f1dd;
+    --glass-surface: rgba(255, 255, 255, 0.56);
+    --glass-border: rgba(255, 255, 255, 0.84);
+    --glass-shadow: 0 16px 36px rgba(15, 23, 42, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --ink-primary: #1e293b;
+    --ink-muted: #64748b;
+    --ruled-line: rgba(15, 118, 110, 0.16);
+    --margin-line: rgba(225, 29, 72, 0.35);
+    --ribbon-color: #0f766e;
+    --accent-teal: #0f766e;
+    --accent-amber: #d97706;
+    --accent-indigo: #4f46e5;
+    --accent-rose: #e11d48;
+    --accent-emerald: #059669;
+    --spine-shadow: rgba(15, 23, 42, 0.14);
+    --bg-a: #e8dec8;
+    --bg-b: #dfd3b8;
+    --bg-c: #ebe2cd;
+  }
+
+  body.dark-theme {
+    --diary-paper: rgba(18, 25, 38, 0.82);
+    --diary-paper-strong: rgba(24, 33, 50, 0.94);
+    --glass-surface: rgba(15, 23, 42, 0.60);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    --ink-primary: #f1f5f9;
+    --ink-muted: #94a3b8;
+    --ruled-line: rgba(45, 212, 191, 0.15);
+    --margin-line: rgba(251, 113, 133, 0.32);
+    --ribbon-color: #14b8a6;
+    --accent-teal: #2dd4bf;
+    --accent-amber: #f59e0b;
+    --accent-indigo: #818cf8;
+    --accent-rose: #fb7185;
+    --accent-emerald: #34d399;
+    --spine-shadow: rgba(0, 0, 0, 0.45);
+    --bg-a: #07191c;
+    --bg-b: #0b1930;
+    --bg-c: #1a1029;
+  }
+
+  body.theme-ocean {
+    --diary-paper: #e6f4f9;
+    --diary-paper-strong: #f0f9fc;
+    --ribbon-color: #0284c7;
+    --accent-teal: #0284c7;
+    --bg-a: #bae6fd;
+    --bg-b: #7dd3fc;
+    --bg-c: #e0f2fe;
+  }
+  body.theme-emerald {
+    --diary-paper: #e8f5ee;
+    --diary-paper-strong: #f2fbf6;
+    --ribbon-color: #059669;
+    --accent-teal: #059669;
+    --bg-a: #a7f3d0;
+    --bg-b: #6ee7b7;
+    --bg-c: #d1fae5;
+  }
+  body.theme-sunset {
+    --diary-paper: #fff0e6;
+    --diary-paper-strong: #fff7f2;
+    --ribbon-color: #ea580c;
+    --accent-teal: #ea580c;
+    --bg-a: #fed7aa;
+    --bg-b: #fbcfe8;
+    --bg-c: #ffedd5;
+  }
+
+  /* Cover Overlay */
+  #diaryCoverOverlay {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(15, 118, 110, 0.30), transparent 55%),
+      radial-gradient(circle at 80% 85%, rgba(217, 119, 6, 0.25), transparent 55%),
+      #0f172a;
+    perspective: 1800px;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+  #diaryCoverOverlay.cover-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .cover-book-card {
+    position: relative; width: 100%; max-width: 410px; min-height: 580px;
+    border-radius: 10px 26px 26px 10px;
+    background: linear-gradient(145deg, #134e4a 0%, #0f3d3e 55%, #0a2a2d 100%);
+    color: #f8fafc;
+    box-shadow: -10px 0 0 #092224, -14px 0 0 #1e293b, 0 26px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.22);
+    overflow: hidden; cursor: pointer; transform-origin: left center;
+    transition: transform 0.55s cubic-bezier(0.25, 0.9, 0.35, 1), opacity 0.45s ease;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 36px 28px 30px 38px; border: 1px solid rgba(255,255,255,0.16); user-select: none;
+  }
+  .cover-book-card.cover-opening { transform: rotateY(-88deg) scale(0.95); opacity: 0; }
+  .cover-spine-stripe {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 22px;
+    background: linear-gradient(90deg, rgba(0,0,0,0.45), rgba(255,255,255,0.12) 45%, rgba(0,0,0,0.35));
+    border-right: 1px solid rgba(255,255,255,0.15); pointer-events: none;
+  }
+  .cover-bg-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.34; pointer-events: none; display: none; }
+  .cover-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1; justify-content: space-between; }
+  .cover-badge { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(251,191,36,0.55); color: #fde68a; background: rgba(15,23,42,0.35); font-weight: 700; }
+  .cover-title { font-family: Georgia, "Times New Roman", serif; font-size: 2.35rem; font-weight: 700; line-height: 1.15; margin: 18px 0 8px; color: #fef3c7; text-shadow: 0 3px 12px rgba(0,0,0,0.4); }
+  .cover-subtitle { font-size: 0.9rem; color: #cbd5e1; letter-spacing: 0.04em; }
+  .cover-owner-box { width: 100%; padding: 16px 14px; border-radius: 16px; background: rgba(15,23,42,0.45); border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(8px); margin: 16px 0; }
+  .cover-owner-name { font-size: 1.15rem; font-weight: 700; color: #ffffff; margin-bottom: 4px; }
+  .cover-owner-meta { font-size: 0.8rem; color: #e2e8f0; line-height: 1.5; word-break: break-word; }
+  .cover-open-btn { border: none; background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 800; font-size: 0.98rem; padding: 13px 28px; border-radius: 999px; cursor: pointer; box-shadow: 0 10px 24px rgba(217,119,6,0.42); }
+  .cover-hint { font-size: 0.72rem; color: rgba(255,255,255,0.65); margin-top: 10px; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Malayalam", sans-serif;
+    color: var(--ink-primary);
+    background:
+      radial-gradient(circle at 15% 12%, var(--bg-a) 0%, transparent 55%),
+      radial-gradient(circle at 85% 20%, var(--bg-b) 0%, transparent 55%),
+      radial-gradient(circle at 50% 90%, var(--bg-c) 0%, transparent 60%),
+      #f3f5f8;
+    background-attachment: fixed;
+    padding-bottom: 94px;
+    overflow-x: hidden;
+  }
+  body.dark-theme {
+    background:
+      radial-gradient(circle at 15% 12%, var(--bg-a) 0%, transparent 52%),
+      radial-gradient(circle at 85% 20%, var(--bg-b) 0%, transparent 54%),
+      radial-gradient(circle at 50% 90%, var(--bg-c) 0%, transparent 56%),
+      #040911;
+  }
+
+  .liquid-glass {
+    background: var(--glass-surface);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: 22px;
+  }
+  .app-shell { max-width: 720px; margin: 0 auto; padding: 12px 14px 24px; }
+  .top-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 15px; margin-bottom: 12px; position: sticky; top: 10px; z-index: 30; }
+  .title-text { font-size: 1.05rem; font-weight: 700; line-height: 1.2; }
+  .subtitle-text { font-size: 0.72rem; color: var(--ink-muted); }
+  .pill-btn { border: 1px solid var(--glass-border); background: var(--diary-paper-strong); color: var(--ink-primary); border-radius: 999px; padding: 6px 11px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  .mode-switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 12px; }
+  .mode-card { padding: 12px 10px; border-radius: 18px; border: 1.5px solid var(--glass-border); background: var(--glass-surface); backdrop-filter: blur(18px); box-shadow: 0 8px 20px rgba(15,23,42,0.06); cursor: pointer; text-align: center; color: var(--ink-primary); }
+  .mode-card .mc-icon { font-size: 1.35rem; margin-bottom: 3px; }
+  .mode-card .mc-title { font-size: 0.84rem; font-weight: 700; line-height: 1.2; }
+  .mode-card .mc-sub { font-size: 0.68rem; color: var(--ink-muted); margin-top: 2px; }
+  .mode-card.active { background: var(--accent-teal); color: #ffffff; border-color: rgba(255,255,255,0.65); }
+  .mode-card.active .mc-sub { color: rgba(255,255,255,0.88); }
+  .mode-card[data-mode="notebook"].active { background: var(--accent-amber); }
+  .mode-card[data-mode="tasks"].active { background: var(--accent-indigo); }
+
+  .day-strip { display: flex; gap: 7px; overflow-x: auto; padding: 8px 10px; margin-bottom: 12px; scrollbar-width: none; }
+  .day-strip::-webkit-scrollbar { display: none; }
+  .day-pill { min-width: 56px; padding: 7px 6px; border-radius: 15px; text-align: center; cursor: pointer; flex-shrink: 0; border: 1px solid transparent; background: rgba(255,255,255,0.32); color: var(--ink-primary); }
+  .day-pill.active { background: var(--accent-teal); color: #ffffff; border-color: rgba(255,255,255,0.6); }
+  .entry-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent-teal); margin: 4px auto 0; }
+  .day-pill.active .entry-dot { background: #ffffff; }
+
+  .diary-sheet { position: relative; background: #ffffff; border: 1px solid rgba(15,23,42,0.10); border-radius: 20px; padding: 20px 18px 24px 22px; box-shadow: 0 10px 28px rgba(15,23,42,0.08); overflow: hidden; }
+  #diarySheet, #nbSheet {
+    background: linear-gradient(90deg, rgba(160,130,90,0.18) 0%, var(--diary-paper-strong) 5%, var(--diary-paper) 50%, var(--diary-paper) 100%);
+    border: 1px solid rgba(160,130,90,0.38); border-radius: 6px 20px 20px 6px;
+    box-shadow: -3px 0 0 #dfd2b5, -6px 0 0 #cbbba0, 0 12px 30px rgba(60,45,25,0.16);
+  }
+  .diary-sheet.no-spine { background: var(--diary-paper-strong); border-radius: 20px; }
+  .book-stage { position: relative; perspective: 2200px; transform-style: preserve-3d; }
+  .corner-peel { position: absolute; right: 0; bottom: 0; width: 34px; height: 34px; background: linear-gradient(135deg, transparent 50%, rgba(255,255,255,0.65) 52%, rgba(15,23,42,0.12) 100%); border-top-left-radius: 12px; cursor: pointer; z-index: 12; }
+  .bookmark-ribbon { position: absolute; top: 0; right: 22px; width: 16px; height: 44px; background: var(--ribbon-color); border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; pointer-events: none; }
+  .bookmark-ribbon.amber { background: var(--accent-amber); }
+  .bookmark-ribbon.indigo { background: var(--accent-indigo); }
+
+  .journal-date-header { position: relative; padding: 4px 68px 14px 4px; margin-bottom: 14px; border-bottom: 1px solid rgba(15,23,42,0.08); }
+  .jdh-top-row { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 8px; }
+  .jdh-day-num { font-family: Georgia, "Times New Roman", serif; font-size: 3.1rem; font-weight: 700; line-height: 0.92; color: #16325b; }
+  body.dark-theme .jdh-day-num { color: #93c5fd; }
+  .jdh-month-weekday { display: flex; flex-direction: column; gap: 2px; padding-bottom: 2px; }
+  .jdh-month-year { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.06em; color: #334155; text-transform: uppercase; }
+  body.dark-theme .jdh-month-year { color: #e2e8f0; }
+  .jdh-weekday-rel { font-size: 0.92rem; color: #64748b; }
+  .jdh-weekday-rel .jdh-rel { font-weight: 700; color: #16325b; }
+  body.dark-theme .jdh-weekday-rel .jdh-rel { color: #60a5fa; }
+  .jdh-stats { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.78rem; color: #64748b; line-height: 1.65; }
+  .jdh-gmail-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .jdh-gmail-status { font-size: 0.8rem; font-weight: 600; color: #059669; cursor: pointer; }
+  .today-bookmark-badge { position: absolute; top: -20px; right: 18px; background: #16325b; color: #ffffff; border: none; border-radius: 0 0 12px 12px; padding: 10px 11px 9px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
+  .today-bookmark-badge svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .diary-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 10px; padding-right: 26px; }
+  .diary-input, .diary-select, .diary-textarea-plain { width: 100%; border: 1px solid var(--glass-border); background: var(--diary-paper-strong); color: var(--ink-primary); border-radius: 14px; padding: 10px 12px; font-size: 0.92rem; font-family: inherit; outline: none; }
+  .ruled-journal { position: relative; padding-left: 14px; padding-bottom: 18px; border-left: 2px solid var(--margin-line); background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 30px, var(--ruled-line) 31px); border-radius: 10px; }
+  .diary-textarea { width: 100%; min-height: 260px; height: 100%; line-height: 31px; border: none; background: transparent; color: var(--ink-primary); font-size: 0.95rem; font-family: inherit; padding: 0 6px 26px 4px; resize: none; overflow: auto; outline: none; display: block; }
+  .resizable-sheet-wrap { position: relative; min-height: 300px; height: 430px; overflow: hidden; border-radius: 14px; }
+  .sheet-resize-handle {
+    position: absolute; right: 4px; bottom: 4px; width: 28px; height: 28px;
+    border-radius: 10px 0 14px 0;
+    background: linear-gradient(135deg, transparent 45%, rgba(15, 118, 110, 0.22) 45%, rgba(15, 118, 110, 0.55) 100%);
+    cursor: ns-resize; z-index: 15; touch-action: none;
+    display: flex; align-items: flex-end; justify-content: flex-end; padding: 4px 6px;
+    font-size: 0.72rem; color: var(--ink-primary); user-select: none;
+  }
+  .sheet-resize-handle::after { content: "⇕"; opacity: 0.75; }
+  .diary-sheet.flip-next {
+    transform-origin: left center;
+    animation: pageFlipNext 0.34s cubic-bezier(0.22, 0.85, 0.36, 1) both;
+  }
+  .diary-sheet.flip-prev {
+    transform-origin: right center;
+    animation: pageFlipPrev 0.34s cubic-bezier(0.22, 0.85, 0.36, 1) both;
+  }
+  @keyframes pageFlipNext {
+    0% { transform: rotateY(0deg) translateX(0); opacity: 1; }
+    45% { transform: rotateY(-24deg) translateX(-18px) scale(0.985); opacity: 0.72; }
+    100% { transform: rotateY(0deg) translateX(0); opacity: 1; }
+  }
+  @keyframes pageFlipPrev {
+    0% { transform: rotateY(0deg) translateX(0); opacity: 1; }
+    45% { transform: rotateY(24deg) translateX(18px) scale(0.985); opacity: 0.72; }
+    100% { transform: rotateY(0deg) translateX(0); opacity: 1; }
+  }
+  .section-box { margin-top: 11px; padding: 11px 13px; border-radius: 16px; background: rgba(255,255,255,0.36); border: 1px solid var(--glass-border); }
+  body.dark-theme .section-box { background: rgba(255,255,255,0.05); }
+  .section-label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--ink-muted); margin-bottom: 6px; }
+  .btn-main { background: var(--accent-teal); color: #ffffff; border: none; border-radius: 12px; padding: 9px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+  .btn-main.indigo { background: var(--accent-indigo); }
+  .btn-main.amber { background: var(--accent-amber); }
+  .btn-main.rose { background: var(--accent-rose); }
+  .btn-main.emerald { background: var(--accent-emerald); }
+  .btn-soft { background: var(--diary-paper-strong); color: var(--ink-primary); border: 1px solid var(--glass-border); border-radius: 12px; padding: 8px 11px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .btn-soft.active { background: var(--accent-indigo); color: #ffffff; border-color: transparent; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; margin-top: 8px; border-radius: 14px; background: var(--diary-paper-strong); border: 1px solid var(--glass-border); font-size: 0.87rem; contain: layout style; }
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; margin-top: 8px; }
+  .photo-item { width: 100%; height: 84px; object-fit: cover; border-radius: 12px; border: 1px solid var(--glass-border); cursor: pointer; }
+  .page-footer-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .load-more-wrap { text-align: center; margin-top: 12px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 520px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-card { padding: 12px 10px; border-radius: 16px; background: var(--diary-paper-strong); border: 1px solid var(--glass-border); text-align: center; }
+  .kpi-num { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+  .kpi-label { font-size: 0.7rem; color: var(--ink-muted); font-weight: 600; margin-top: 3px; }
+  .kpi-card.overdue .kpi-num { color: var(--accent-rose); }
+  .kpi-card.today .kpi-num { color: var(--accent-amber); }
+  .kpi-card.done .kpi-num { color: var(--accent-emerald); }
+  .kpi-card.total .kpi-num { color: var(--accent-indigo); }
+  .progress-wrap { background: rgba(100,116,139,0.16); border-radius: 999px; height: 9px; overflow: hidden; margin: 8px 0 14px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-indigo), var(--accent-emerald)); border-radius: 999px; transition: width 0.3s ease; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .task-card { padding: 13px 14px; border-radius: 16px; background: var(--diary-paper-strong); border: 1px solid var(--glass-border); border-left: 4px solid var(--accent-indigo); margin-top: 10px; contain: layout style; }
+  .task-card.prio-high { border-left-color: var(--accent-rose); }
+  .task-card.prio-medium { border-left-color: var(--accent-amber); }
+  .task-card.prio-low { border-left-color: var(--accent-emerald); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+  .badge-emerald { background: rgba(5,150,105,0.14); color: var(--accent-emerald); }
+  .badge-indigo { background: rgba(79,70,229,0.14); color: var(--accent-indigo); }
+  .seg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+
+  .bottom-bar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 696px; display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px; z-index: 40; }
+  .tab-btn { border: none; background: transparent; color: var(--ink-muted); padding: 8px 2px; border-radius: 15px; font-size: 0.68rem; font-weight: 600; cursor: pointer; }
+  .tab-btn.active { background: rgba(120,86,48,0.16); color: #5c3d1e; font-weight: 700; }
+  body.dark-theme .tab-btn.active { background: rgba(59,130,246,0.24); color: #60a5fa; }
+
+  .popup-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.54); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90; }
+  .popup-backdrop.open { display: flex; }
+  .popup-box { width: 100%; max-width: 440px; padding: 20px; max-height: 88vh; overflow-y: auto; }
+  .status-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: rgba(15,118,110,0.16); color: var(--accent-teal); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .sub-mode { display: none; }
+  .sub-mode.active { display: block; }
+
+  .profile-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .profile-avatar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
+  .profile-avatar { width: 82px; height: 82px; border-radius: 50%; border: 2px dashed var(--accent-teal); background: var(--diary-paper-strong); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; cursor: pointer; overflow: hidden; }
+  .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-fields { flex: 1; min-width: 190px; display: flex; flex-direction: column; gap: 8px; }
+  .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
+  .theme-chip { padding: 9px 10px; border-radius: 12px; border: 1.5px solid var(--glass-border); background: var(--diary-paper-strong); color: var(--ink-primary); font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center; }
+  .theme-chip.active { border-color: var(--accent-teal); box-shadow: 0 0 0 2px rgba(15,118,110,0.25); }
+  .bg-preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 8px; }
+  .bg-preset-card { border-radius: 12px; border: 1.5px solid var(--glass-border); overflow: hidden; cursor: pointer; background: var(--diary-paper-strong); text-align: center; font-size: 0.72rem; font-weight: 700; padding-bottom: 6px; }
+  .bg-preset-card.active { border-color: var(--accent-teal); box-shadow: 0 0 0 2px rgba(15,118,110,0.25); }
+  .bg-preset-thumb { width: 100%; height: 54px; display: block; }
+  .db-meter { font-size: 0.75rem; color: var(--ink-muted); margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(15,118,110,0.08); }
+</style>
+</head>
+<body>
+
+<!-- Interactive Front Cover -->
+<div id="diaryCoverOverlay">
+  <div class="cover-book-card" id="coverBookCard" role="button" tabindex="0">
+    <div class="cover-spine-stripe"></div>
+    <img id="coverBgPhoto" class="cover-bg-photo" src="" alt="Cover Photo" />
+    <div class="cover-content">
+      <div>
+        <div class="cover-badge">HIGH-PERFORMANCE PRO</div>
+        <h1 class="cover-title">HFS Daily<br>Diary</h1>
+        <div class="cover-subtitle">IndexedDB Engine · Fast Bulk Data</div>
+      </div>
+      <div class="cover-owner-box">
+        <div class="cover-owner-name" id="coverOwnerName">Your Name</div>
+        <div class="cover-owner-meta" id="coverOwnerEmail">yourname@gmail.com</div>
+        <div class="cover-owner-meta" id="coverOwnerPhone"></div>
+      </div>
+      <div>
+        <button type="button" class="cover-open-btn" id="openDiaryCoverBtn">Open Diary →</button>
+        <div class="cover-hint">Tap cover to open</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app-shell">
+  <header class="top-header liquid-glass">
+    <div>
+      <div class="title-text">HFS Daily Diary</div>
+      <div class="subtitle-text" id="t_appSub">High-Capacity IndexedDB Engine</div>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="pill-btn" id="showCoverBtn">📖 Cover</button>
+      <button type="button" class="pill-btn" id="popupBtn">🔔</button>
+      <button type="button" class="pill-btn" id="themeToggle">🌗</button>
+    </div>
+  </header>
+
+  <section class="tab-view active" id="view-today">
+    <div class="mode-switcher">
+      <button type="button" class="mode-card active" data-mode="diary" id="mcDiary">
+        <div class="mc-icon">📖</div><div class="mc-title">Diary</div><div class="mc-sub" id="mcDiaryCount">0 entries</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="notebook" id="mcNotebook">
+        <div class="mc-icon">📒</div><div class="mc-title">Notebook</div><div class="mc-sub" id="mcNbCount">0 pages</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="tasks" id="mcTasks">
+        <div class="mc-icon">🎯</div><div class="mc-title">Deadlines</div><div class="mc-sub" id="mcTasksCount">0 pending</div>
+      </button>
+    </div>
+
+    <!-- DIARY -->
+    <div class="sub-mode active" id="mode-diary">
+      <div class="day-strip liquid-glass" id="dayStrip"></div>
+      <div class="book-stage">
+        <article class="diary-sheet" id="diarySheet">
+          <div class="corner-peel" id="cornerPeel" title="Next Page"></div>
+          <div class="journal-date-header">
+            <button type="button" class="today-bookmark-badge" id="todayJumpBtn">
+              <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+              <span>Today</span>
+            </button>
+            <div class="jdh-top-row">
+              <div class="jdh-day-num" id="jdhDayNum">01</div>
+              <div class="jdh-month-weekday">
+                <div class="jdh-month-year" id="jdhMonthYear">JANUARY 2027</div>
+                <div class="jdh-weekday-rel" id="jdhWeekdayRel">Friday · <span class="jdh-rel">Today</span></div>
+              </div>
+            </div>
+            <div class="jdh-stats">
+              <div id="jdhDayOfYear">Day 1 / 365</div>
+              <div id="saveStatus">0 words · Auto-saved to IndexedDB</div>
+            </div>
+            <div class="jdh-gmail-row">
+              <span class="jdh-gmail-status" id="jdhGmailStatus">Connect Gmail ID in Settings</span>
+            </div>
+          </div>
+
+          <input type="text" class="diary-input" id="entryTitle" placeholder="Today's Headline..." style="margin-bottom:10px; font-weight:600;" />
+          <div class="resizable-sheet-wrap" id="diaryResizeWrap">
+            <div class="ruled-journal" style="height:100%;">
+              <textarea class="diary-textarea" id="entryContent" placeholder="Write today's diary notes here..."></textarea>
+            </div>
+            <div class="sheet-resize-handle" id="diaryResizeHandle" title="Drag up/down to resize page"></div>
+          </div>
+
+          <div class="section-box">
+            <label class="section-label">✨ Today's Highlight</label>
+            <input type="text" class="diary-input" id="entryHighlight" placeholder="Best memory or gratitude..." />
+          </div>
+
+          <div class="section-box">
+            <label class="section-label">⏰ Events / Task Alarm / Expense</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+              <select class="diary-select" id="momentCat">
+                <option value="event">📌 Event</option>
+                <option value="task">⏰ Task</option>
+                <option value="expense">💸 Expense</option>
+                <option value="thought">💭 Thought</option>
+              </select>
+              <input type="time" class="diary-input" id="momentTime" />
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <input type="text" class="diary-input" id="momentText" placeholder="Details / Task..." />
+              <input type="number" step="0.01" class="diary-input" id="momentAmt" placeholder="Amount" style="max-width:105px;" />
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <label style="font-size:0.8rem; display:flex; align-items:center; gap:6px;">
+                <input type="checkbox" id="momentAlarm" checked /> <span>Popup Alarm ON</span>
+              </label>
+              <button type="button" class="btn-main" id="addMomentBtn">+ Add</button>
+            </div>
+            <div id="tasksList"></div>
+          </div>
+
+          <div class="section-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label class="section-label" style="margin:0;">🖼️ Photos (Auto-compressed for speed)</label>
+              <button type="button" class="btn-soft" id="photoPickBtn">+ Photo</button>
+              <input type="file" id="photoFile" accept="image/*" multiple hidden />
+            </div>
+            <div class="photo-grid" id="photoGrid"></div>
+          </div>
+        </article>
+      </div>
+      <div class="page-footer-nav">
+        <button type="button" class="btn-soft" id="prevPageBtn">◀ Prev Page</button>
+        <button type="button" class="btn-soft" id="nextPageBtn">Next Page ▶</button>
+      </div>
+    </div>
+
+    <!-- NOTEBOOK -->
+    <div class="sub-mode" id="mode-notebook">
+      <div class="day-strip liquid-glass" id="nbPageStrip"></div>
+      <div class="book-stage">
+        <article class="diary-sheet" id="nbSheet">
+          <div class="bookmark-ribbon amber"></div>
+          <div class="diary-meta">
+            <strong id="nbPageHeading">Page 1</strong>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-soft" id="nbAddPageBtn" style="padding:3px 9px; font-size:0.72rem;">+ Page</button>
+              <button type="button" class="btn-soft" id="nbDelPageBtn" style="padding:3px 8px; font-size:0.72rem; color:var(--accent-rose);">🗑</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:8px; margin-bottom:10px;">
+            <input type="text" class="diary-input" id="nbTitle" placeholder="Subject..." style="font-weight:600;" />
+            <select class="diary-select" id="nbTag">
+              <option value="general">General</option>
+              <option value="notes">Notes</option>
+              <option value="followup">Follow Up</option>
+              <option value="todo">To Do List</option>
+            </select>
+          </div>
+          <div class="section-box" id="nbFollowUpBox" style="display:none; margin-top:0; margin-bottom:10px;">
+            <label class="section-label">⏰ Follow-Up Date & Time</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px;">
+              <input type="date" class="diary-input" id="nbFollowDate" />
+              <input type="time" class="diary-input" id="nbFollowTime" />
+            </div>
+            <label style="font-size:0.8rem; display:flex; align-items:center; gap:6px;"><input type="checkbox" id="nbFollowAlarm" checked /> Popup Alarm ON</label>
+          </div>
+          <div class="section-box" id="nbTodoBox" style="display:none; margin-top:0; margin-bottom:10px;">
+            <label class="section-label">✅ To Do Checklist</label>
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <input type="text" class="diary-input" id="nbTodoInput" placeholder="New task..." />
+              <button type="button" class="btn-main amber" id="nbTodoAddBtn">+ Add</button>
+            </div>
+            <div id="nbTodoList"></div>
+          </div>
+          <div class="resizable-sheet-wrap" id="nbResizeWrap">
+            <div class="ruled-journal" style="height:100%;">
+              <textarea class="diary-textarea" id="nbContent" placeholder="Write notebook notes..."></textarea>
+            </div>
+            <div class="sheet-resize-handle" id="nbResizeHandle" title="Drag up/down to resize page"></div>
+          </div>
+        </article>
+      </div>
+      <div class="page-footer-nav">
+        <button type="button" class="btn-soft" id="nbPrevBtn">◀ Prev Page</button>
+        <button type="button" class="btn-soft" id="nbNextBtn">Next Page ▶</button>
+      </div>
+    </div>
+
+    <!-- DEADLINES -->
+    <div class="sub-mode" id="mode-tasks">
+      <div class="diary-sheet no-spine">
+        <div class="bookmark-ribbon indigo"></div>
+        <div class="diary-meta">
+          <strong style="font-size:1.02rem; color:var(--ink-primary);">🎯 Deadline Follow-Up Tracker</strong>
+          <span class="badge badge-indigo" id="dlCompletionBadge">0% Done</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card total"><div class="kpi-num" id="kpiTotal">0</div><div class="kpi-label">Total</div></div>
+          <div class="kpi-card overdue"><div class="kpi-num" id="kpiOverdue">0</div><div class="kpi-label">Overdue</div></div>
+          <div class="kpi-card today"><div class="kpi-num" id="kpiToday">0</div><div class="kpi-label">Today</div></div>
+          <div class="kpi-card done"><div class="kpi-num" id="kpiDone">0</div><div class="kpi-label">Done</div></div>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="dlProgressFill" style="width:0%;"></div></div>
+        <div class="section-box" style="margin-top:0;">
+          <label class="section-label">➕ Add New Deadline</label>
+          <input type="text" class="diary-input" id="dlTitle" placeholder="Task / Deadline title..." style="margin-bottom:8px; font-weight:600;" />
+          <input type="text" class="diary-input" id="dlDesc" placeholder="Details (Optional)..." style="margin-bottom:8px;" />
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px;">
+            <select class="diary-select" id="dlPriority"><option value="high">🔴 High</option><option value="medium" selected>🟡 Medium</option><option value="low">🟢 Low</option></select>
+            <select class="diary-select" id="dlStatus"><option value="todo">To Do</option><option value="inprogress">In Progress</option><option value="waiting">Waiting</option><option value="done">Done</option></select>
+            <input type="text" class="diary-input" id="dlCategory" placeholder="Category" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <input type="date" class="diary-input" id="dlDueDate" />
+            <input type="time" class="diary-input" id="dlDueTime" />
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label style="font-size:0.8rem; display:flex; align-items:center; gap:6px;"><input type="checkbox" id="dlAlarm" checked /> Deadline Alarm ON</label>
+            <button type="button" class="btn-main indigo" id="dlSaveBtn">+ Save Deadline</button>
+          </div>
+        </div>
+        <div class="filter-bar" style="margin-top:12px;">
+          <button type="button" class="btn-soft active" data-dlfilter="all">All</button>
+          <button type="button" class="btn-soft" data-dlfilter="overdue">🔴 Overdue</button>
+          <button type="button" class="btn-soft" data-dlfilter="today">🟡 Today</button>
+          <button type="button" class="btn-soft" data-dlfilter="inprogress">🔵 In Progress</button>
+          <button type="button" class="btn-soft" data-dlfilter="waiting">⏳ Waiting</button>
+          <button type="button" class="btn-soft" data-dlfilter="done">🟢 Done</button>
+        </div>
+        <div id="dlList"></div>
+        <div class="load-more-wrap" id="dlLoadMoreWrap" style="display:none;">
+          <button type="button" class="btn-soft" id="dlLoadMoreBtn">Load More Deadlines</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section class="tab-view" id="view-calendar">
+    <div class="diary-sheet no-spine">
+      <div class="bookmark-ribbon"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-right:26px;">
+        <button type="button" class="btn-soft" id="calPrev">◀</button>
+        <strong id="calLabel"></strong>
+        <button type="button" class="btn-soft" id="calNext">▶</button>
+      </div>
+      <div id="calGrid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; text-align:center;"></div>
+    </div>
+  </section>
+
+  <!-- TIMELINE (Paginated & Debounced for 10,000+ entries) -->
+  <section class="tab-view" id="view-history">
+    <div class="diary-sheet no-spine">
+      <div class="bookmark-ribbon"></div>
+      <div class="seg-tabs">
+        <button type="button" class="btn-soft active" data-tl="diary">📖 Diary</button>
+        <button type="button" class="btn-soft" data-tl="notebook">📒 Notebook</button>
+        <button type="button" class="btn-soft" data-tl="tasks">🎯 Deadlines</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+        <input type="date" class="diary-input" id="tlFromDate" title="From Date" />
+        <input type="date" class="diary-input" id="tlToDate" title="To Date" />
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+        <button type="button" class="btn-soft" id="tlSelectAllBtn" style="padding:5px 9px; font-size:0.74rem;">☑️ Select All</button>
+        <button type="button" class="btn-soft" id="tlClearSelBtn" style="padding:5px 9px; font-size:0.74rem;">⬜ Clear</button>
+        <button type="button" class="btn-main rose" id="tlDeleteSelBtn" style="padding:5px 10px; font-size:0.74rem;">🗑️ Delete</button>
+        <button type="button" class="btn-main emerald" id="tlShareWaBtn" style="padding:5px 10px; font-size:0.74rem;">💬 WhatsApp</button>
+        <button type="button" class="btn-main" id="tlExportExcelBtn" style="padding:5px 10px; font-size:0.74rem;">📊 Excel</button>
+        <button type="button" class="btn-main indigo" id="tlExportWordBtn" style="padding:5px 10px; font-size:0.74rem;">📄 Word</button>
+        <button type="button" class="btn-main amber" id="tlExportPdfBtn" style="padding:5px 10px; font-size:0.74rem;">🖨️ PDF</button>
+      </div>
+      <label class="section-label">🔍 Fast Search Timeline (Debounced)</label>
+      <input type="text" class="diary-input" id="searchBox" placeholder="Word, title, location, or YYYY-MM-DD..." style="margin-bottom:8px;" />
+      <div id="tlCountInfo" style="font-size:0.75rem; color:var(--ink-muted); margin-bottom:6px;"></div>
+      <div id="timelineList"></div>
+      <div class="load-more-wrap" id="tlLoadMoreWrap" style="display:none;">
+        <button type="button" class="btn-main" id="tlLoadMoreBtn">Load Next 50 Records</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEETINGS -->
+  <section class="tab-view" id="view-meetings">
+    <div class="diary-sheet no-spine">
+      <div class="bookmark-ribbon"></div>
+      <div class="diary-meta">
+        <strong style="font-size:1.02rem; color:var(--ink-primary);">🤝 Meetings & Follow-Ups</strong>
+        <span class="status-badge" id="mtgCountBadge">0 meetings</span>
+      </div>
+      <div class="section-box" style="margin-top:0;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <input type="date" class="diary-input" id="mtgDate" />
+          <input type="time" class="diary-input" id="mtgTime" />
+        </div>
+        <input type="text" class="diary-input" id="mtgSubject" placeholder="Meeting Subject / Title..." style="margin-bottom:8px; font-weight:600;" />
+        <input type="text" class="diary-input" id="mtgAttendees" placeholder="Location / Attendees..." style="margin-bottom:8px;" />
+        <textarea class="diary-textarea-plain" id="mtgNotes" rows="3" placeholder="Discussion points & meeting notes..." style="margin-bottom:8px;"></textarea>
+        <textarea class="diary-textarea-plain" id="mtgFollowUp" rows="2" placeholder="Follow-up action items..." style="margin-bottom:8px;"></textarea>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <input type="date" class="diary-input" id="mtgFollowDate" />
+          <select class="diary-select" id="mtgStatus">
+            <option value="open">Open</option>
+            <option value="followup">Follow-Up Needed</option>
+            <option value="done">Completed</option>
+          </select>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn-main" id="mtgSaveBtn">+ Save Meeting</button>
+        </div>
+      </div>
+      <div class="section-box" style="margin-top:12px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+          <input type="date" class="diary-input" id="mtgFromDate" title="From Date" />
+          <input type="date" class="diary-input" id="mtgToDate" title="To Date" />
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="btn-soft" id="mtgSelectAllBtn" style="padding:5px 9px; font-size:0.74rem;">☑️ All</button>
+          <button type="button" class="btn-soft" id="mtgClearSelBtn" style="padding:5px 9px; font-size:0.74rem;">⬜ Clear</button>
+          <button type="button" class="btn-main emerald" id="mtgShareWaBtn" style="padding:5px 10px; font-size:0.74rem;">💬 WhatsApp</button>
+          <button type="button" class="btn-main" id="mtgExportExcelBtn" style="padding:5px 10px; font-size:0.74rem;">📊 Excel</button>
+          <button type="button" class="btn-main indigo" id="mtgExportWordBtn" style="padding:5px 10px; font-size:0.74rem;">📄 Word</button>
+          <button type="button" class="btn-main amber" id="mtgExportPdfBtn" style="padding:5px 10px; font-size:0.74rem;">🖨️ PDF</button>
+        </div>
+      </div>
+      <div id="mtgList" style="margin-top:10px;"></div>
+      <div class="load-more-wrap" id="mtgLoadMoreWrap" style="display:none;">
+        <button type="button" class="btn-soft" id="mtgLoadMoreBtn">Load More Meetings</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPENSES (Paginated) -->
+  <section class="tab-view" id="view-expenses">
+    <div class="diary-sheet no-spine">
+      <div class="bookmark-ribbon"></div>
+      <div class="diary-meta">
+        <strong>💸 Daily Expenses</strong>
+        <span class="status-badge" id="totalExpenseBadge">Total: 0.00</span>
+      </div>
+      <div id="dayExpenseText" style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:8px;"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+        <input type="date" class="diary-input" id="expFromDate" title="From Date" />
+        <input type="date" class="diary-input" id="expToDate" title="To Date" />
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        <button type="button" class="btn-soft" id="expSelectAllBtn" style="padding:5px 9px; font-size:0.74rem;">☑️ All</button>
+        <button type="button" class="btn-soft" id="expClearSelBtn" style="padding:5px 9px; font-size:0.74rem;">⬜ Clear</button>
+        <button type="button" class="btn-main emerald" id="expShareWaBtn" style="padding:5px 10px; font-size:0.74rem;">💬 WhatsApp</button>
+        <button type="button" class="btn-main" id="expExportExcelBtn" style="padding:5px 10px; font-size:0.74rem;">📊 Excel</button>
+        <button type="button" class="btn-main amber" id="expExportPdfBtn" style="padding:5px 10px; font-size:0.74rem;">🖨️ PDF</button>
+      </div>
+      <div id="expenseList"></div>
+      <div class="load-more-wrap" id="expLoadMoreWrap" style="display:none;">
+        <button type="button" class="btn-soft" id="expLoadMoreBtn">Load More Expenses</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="tab-view" id="view-memory">
+    <div class="diary-sheet no-spine">
+      <div class="bookmark-ribbon"></div>
+      <div class="diary-meta">
+        <strong>⚙️ Settings · High-Capacity Memory</strong>
+        <span class="status-badge" id="phoneMemBadge">IndexedDB Active</span>
+      </div>
+
+      <!-- Storage Engine Meter -->
+      <div class="section-box" style="margin-top:0; border-color:var(--accent-teal);">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">🚀 High-Performance Storage Engine</div>
+        <div class="db-meter" id="dbQuotaMeter">Checking IndexedDB capacity...</div>
+        <div style="font-size:0.74rem; color:var(--ink-muted); margin-top:6px;">All Diary, Notebook, Deadlines, Meetings & Photos are stored asynchronously in <strong>IndexedDB</strong> (hundreds of MB capacity) with chunked CSV import and paginated rendering so the app stays ultra-fast even with 10,000+ records.</div>
+      </div>
+
+      <!-- User Profile -->
+      <div class="section-box">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:10px;">👤 User Profile</div>
+        <div class="profile-row">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" id="profileAvatarBtn">📷</div>
+            <input type="file" id="profilePhotoInput" accept="image/*" hidden />
+            <button type="button" class="btn-soft" id="removeProfilePhotoBtn" style="padding:3px 8px; font-size:0.68rem;">✕ Remove</button>
+          </div>
+          <div class="profile-fields">
+            <input type="text" class="diary-input" id="profileNameInput" placeholder="Your Full Name" />
+            <input type="email" class="diary-input" id="gmailBackupId" placeholder="yourname@gmail.com" />
+            <input type="tel" class="diary-input" id="profilePhoneInput" placeholder="Mobile Number" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <div id="gmailStatusText" style="font-size:0.78rem; color:var(--accent-teal); font-weight:600;">Gmail ID not connected yet.</div>
+          <button type="button" class="btn-main" id="connectGmailBtn">Save Profile</button>
+        </div>
+      </div>
+
+      <!-- Cover Page Photo -->
+      <div class="section-box">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:6px;">📘 Cover Page Photo</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-main" id="uploadCoverPhotoBtn">🖼️ Upload Cover Photo</button>
+          <input type="file" id="coverPhotoInput" accept="image/*" hidden />
+          <button type="button" class="btn-soft" id="clearCoverPhotoBtn">Clear</button>
+          <button type="button" class="btn-soft" id="previewCoverBtn">Preview Cover</button>
+        </div>
+      </div>
+
+      <!-- Color Themes -->
+      <div class="section-box">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">🎨 Color Themes</div>
+        <div class="theme-grid">
+          <button type="button" class="theme-chip active" data-theme="classic">Classic Cream</button>
+          <button type="button" class="theme-chip" data-theme="dark">Dark Night</button>
+          <button type="button" class="theme-chip" data-theme="ocean">Ocean Blue</button>
+          <button type="button" class="theme-chip" data-theme="emerald">Emerald Forest</button>
+          <button type="button" class="theme-chip" data-theme="sunset">Royal Sunset</button>
+        </div>
+      </div>
+
+      <!-- Picture Theme Backgrounds -->
+      <div class="section-box">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">🖼️ Picture Theme Backgrounds</div>
+        <div class="bg-preset-grid" id="bgPresetGrid"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button type="button" class="btn-soft" id="uploadCustomBgBtn">📤 Upload Own Photo</button>
+          <input type="file" id="customBgInput" accept="image/*" hidden />
+          <button type="button" class="btn-soft" id="clearBgBtn">✕ Clear Background</button>
+        </div>
+      </div>
+
+      <!-- Phone Memory Folder -->
+      <div class="section-box">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">📁 Phone / Device Memory Folder</div>
+        <div style="font-size:0.78rem; color:var(--ink-muted); margin-bottom:8px;" id="folderPathStatus">No folder selected yet.</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-main" id="pickFolderBtn">📂 Select Folder</button>
+          <button type="button" class="btn-soft" id="saveToFolderBtn">💾 Save Backup to Folder</button>
+        </div>
+      </div>
+
+      <!-- Backup / Restore -->
+      <div class="section-box">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">💾 Full Backup & Restore (JSON)</div>
+        <div style="font-size:0.8rem; color:var(--ink-muted);" id="phoneMemInfo">Checking...</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <button type="button" class="btn-main" id="refreshMemBtn">🔄 Sync Memory</button>
+          <button type="button" class="btn-soft" id="saveJsonBtn">⬇️ Backup .json</button>
+          <button type="button" class="btn-soft" id="loadJsonBtn">⬆️ Restore .json</button>
+          <input type="file" id="jsonInput" accept=".json,application/json" hidden />
+        </div>
+      </div>
+
+      <!-- Category-wise Bulk Excel (.xlsx) -->
+      <div class="section-box" style="border-color:var(--accent-teal);">
+        <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">📊 Bulk Import & Export (Excel .xlsx)</div>
+        <div style="font-size:0.74rem; color:var(--ink-muted); margin-bottom:8px;">All Sample, Export & Bulk Import files use Microsoft Excel (<strong>.xlsx</strong>) format. Imported diary rows are saved to their <strong>exact historical date</strong> and appear immediately in Calendar & Timeline.</div>
+        <div id="importHistoryBox" style="font-size:0.72rem; color:var(--accent-teal); margin-bottom:8px;"></div>
+        <div style="padding:10px; border-radius:12px; background:var(--diary-paper-strong); border:1px solid var(--glass-border); margin-bottom:9px;">
+          <div style="font-weight:700; font-size:0.86rem; color:var(--accent-teal); margin-bottom:6px;">📖 Diary Data</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-soft" id="sampleDiaryBtn" style="padding:6px 10px; font-size:0.74rem;">📊 Sample .xlsx</button>
+            <button type="button" class="btn-main" id="exportDiaryCsvBtn" style="padding:6px 10px; font-size:0.74rem;">⬇️ Export Excel</button>
+            <button type="button" class="btn-main emerald" id="importDiaryBtn" style="padding:6px 10px; font-size:0.74rem;">⬆️ Bulk Import Excel</button>
+            <input type="file" id="importDiaryFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden />
+          </div>
+        </div>
+        <div style="padding:10px; border-radius:12px; background:var(--diary-paper-strong); border:1px solid var(--glass-border); margin-bottom:9px;">
+          <div style="font-weight:700; font-size:0.86rem; color:var(--accent-amber); margin-bottom:6px;">📒 Notebook Data</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-soft" id="sampleNbBtn" style="padding:6px 10px; font-size:0.74rem;">📊 Sample .xlsx</button>
+            <button type="button" class="btn-main amber" id="exportNbCsvBtn" style="padding:6px 10px; font-size:0.74rem;">⬇️ Export Excel</button>
+            <button type="button" class="btn-main emerald" id="importNbBtn" style="padding:6px 10px; font-size:0.74rem;">⬆️ Bulk Import Excel</button>
+            <input type="file" id="importNbFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden />
+          </div>
+        </div>
+        <div style="padding:10px; border-radius:12px; background:var(--diary-paper-strong); border:1px solid var(--glass-border);">
+          <div style="font-weight:700; font-size:0.86rem; color:var(--accent-indigo); margin-bottom:6px;">🎯 Deadlines Data</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-soft" id="sampleDlBtn" style="padding:6px 10px; font-size:0.74rem;">📊 Sample .xlsx</button>
+            <button type="button" class="btn-main indigo" id="exportDlCsvBtn" style="padding:6px 10px; font-size:0.74rem;">⬇️ Export Excel</button>
+            <button type="button" class="btn-main emerald" id="importDlBtn" style="padding:6px 10px; font-size:0.74rem;">⬆️ Bulk Import Excel</button>
+            <input type="file" id="importDlFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-bar liquid-glass">
+  <button type="button" class="tab-btn active" data-view="today">📖 Today</button>
+  <button type="button" class="tab-btn" data-view="calendar">📅 Calendar</button>
+  <button type="button" class="tab-btn" data-view="history">🔍 Timeline</button>
+  <button type="button" class="tab-btn" data-view="meetings">🤝 Meetings</button>
+  <button type="button" class="tab-btn" data-view="expenses">💸 Expenses</button>
+  <button type="button" class="tab-btn" data-view="memory">⚙️ Settings</button>
+</nav>
+
+<div class="popup-backdrop" id="popupBackdrop">
+  <div class="popup-box diary-sheet no-spine">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong id="popupTitle" style="font-size:1rem;">🔔 Notification</strong>
+      <span class="status-badge" id="popupClock"></span>
+    </div>
+    <p id="popupMessage" style="margin:6px 0 14px; font-size:0.92rem; line-height:1.45;"></p>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="btn-soft" id="cancelPopupBtn" style="display:none;">Cancel</button>
+      <button type="button" class="btn-main rose" id="confirmPopupYesBtn" style="display:none;">Yes</button>
+      <button type="button" class="btn-main" id="closePopupBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="popup-backdrop" id="lightboxBackdrop">
+  <div class="popup-box diary-sheet no-spine" style="text-align:center;">
+    <img id="lightboxPhoto" src="" alt="Photo" style="max-width:100%; max-height:68vh; border-radius:14px; margin-bottom:12px;" />
+    <div><button type="button" class="btn-main" id="closeLightboxBtn">Close</button></div>
+  </div>
+</div>
+
+<div class="popup-backdrop" id="mappingBackdrop">
+  <div class="popup-box diary-sheet no-spine" style="max-width:520px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong id="mapTitle" style="font-size:1rem;">🗺️ Excel Column Mapping & Preview</strong>
+      <span class="status-badge" id="mapRowCount">0 rows</span>
+    </div>
+    <p id="mapSubtitle" style="margin:0 0 10px; font-size:0.78rem; color:var(--ink-muted);">Verify that each Excel column matches the exact diary field before importing.</p>
+    <div id="mapSelectors" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
+    <div id="mapPreviewWrap" style="max-height:160px; overflow:auto; border:1px solid var(--glass-border); border-radius:12px; background:var(--diary-paper-strong); padding:8px; font-size:0.74rem; margin-bottom:12px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="btn-soft" id="mapCancelBtn">Cancel</button>
+      <button type="button" class="btn-main emerald" id="mapConfirmBtn">✅ Confirm & Import</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // High-Capacity IndexedDB Engine (v2)
+  const DB_NAME = "hfs_diary_high_perf_v2";
+  const DB_VER = 1;
+  const STORES = { entries: "entries", kv: "kv" };
+  const PAGE_SIZE = 50;
+
+  const BG_PRESETS = [
+    { id: "mountains", label: "Mountains", svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'><rect width='400' height='200' fill='#dbeafe'/><polygon points='0,200 120,70 230,200' fill='#64748b'/><polygon points='160,200 290,55 400,200' fill='#475569'/></svg>` },
+    { id: "sunset", label: "Sunset", svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#fb923c'/><stop offset='100%' stop-color='#fde68a'/></linearGradient></defs><rect width='400' height='200' fill='url(#g)'/><circle cx='200' cy='125' r='42' fill='#f97316'/></svg>` },
+    { id: "forest", label: "Forest", svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'><rect width='400' height='200' fill='#d1fae5'/><polygon points='40,200 90,80 140,200' fill='#047857'/><polygon points='170,200 235,60 300,200' fill='#065f46'/><polygon points='280,200 340,95 400,200' fill='#059669'/></svg>` },
+    { id: "stars", label: "Starry Night", svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'><rect width='400' height='200' fill='#0f172a'/><circle cx='60' cy='45' r='2' fill='#fff'/><circle cx='180' cy='30' r='2.5' fill='#fde68a'/><circle cx='310' cy='70' r='2' fill='#fff'/><circle cx='350' cy='40' r='1.5' fill='#93c5fd'/></svg>` },
+    { id: "paper", label: "Paper", svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'><rect width='400' height='200' fill='#f4ebd0'/><line x1='0' y1='40' x2='400' y2='40' stroke='#d6c7a1' stroke-width='1'/><line x1='0' y1='80' x2='400' y2='80' stroke='#d6c7a1' stroke-width='1'/><line x1='0' y1='120' x2='400' y2='120' stroke='#d6c7a1' stroke-width='1'/></svg>` }
+  ];
+
+  const todayKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  let app = {
+    mode: "diary", tlMode: "diary", dlFilter: "all",
+    date: todayKey(), calYear: new Date().getFullYear(), calMonth: new Date().getMonth(),
+    entries: {}, notebook: [], nbIndex: 0, tasks: [], meetings: [],
+    tlLimit: PAGE_SIZE, dlLimit: PAGE_SIZE, mtgLimit: PAGE_SIZE, expLimit: PAGE_SIZE,
+    tlSelected: new Set(), mtgSelected: new Set(), expSelected: new Set(),
+    gmailId: "", profile: { name: "", phone: "", photo: "" },
+    coverPhoto: "", theme: "classic", bgConfig: { type: "none", value: "" },
+    folderHandle: null
+  };
+
+  let db = null, saveTimer = null, searchTimer = null;
+  const escapeHtml = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+  function openDB() {
+    return new Promise((resolve) => {
+      if (!("indexedDB" in window)) return resolve(null);
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains(STORES.entries)) d.createObjectStore(STORES.entries, { keyPath: "date" });
+        if (!d.objectStoreNames.contains(STORES.kv)) d.createObjectStore(STORES.kv, { keyPath: "key" });
+      };
+      req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+      req.onerror = () => resolve(null);
+    });
+  }
+  function idbPut(store, obj) {
+    if (!db) return;
+    try { db.transaction(store, "readwrite").objectStore(store).put(obj); } catch (_) {}
+  }
+  function idbGetAll(store) {
+    return new Promise((resolve) => {
+      if (!db) return resolve([]);
+      try {
+        const req = db.transaction(store, "readonly").objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      } catch (_) { resolve([]); }
+    });
+  }
+  function idbPutBatch(store, items) {
+    return new Promise((resolve) => {
+      if (!db || !items.length) return resolve();
+      const tx = db.transaction(store, "readwrite");
+      const os = tx.objectStore(store);
+      items.forEach((it) => os.put(it));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  }
+
+  async function saveKV(key, val) {
+    idbPut(STORES.kv, { key, val });
+    try { if (["theme", "gmailId", "profile", "bgConfig"].includes(key)) localStorage.setItem("hfs_" + key, JSON.stringify(val)); } catch (_) {}
+  }
+  async function saveEntry(date, obj) {
+    app.entries[date] = obj;
+    idbPut(STORES.entries, obj);
+  }
+  async function saveCollections() {
+    idbPut(STORES.kv, { key: "notebook", val: app.notebook });
+    idbPut(STORES.kv, { key: "tasks", val: app.tasks });
+    idbPut(STORES.kv, { key: "meetings", val: app.meetings });
+  }
+
+  async function loadAllData() {
+    await openDB();
+    const kvs = await idbGetAll(STORES.kv);
+    const kvMap = {}; kvs.forEach((r) => { kvMap[r.key] = r.val; });
+
+    app.theme = kvMap.theme || "classic";
+    app.bgConfig = kvMap.bgConfig || { type: "none", value: "" };
+    app.gmailId = kvMap.gmailId || "";
+    app.profile = kvMap.profile || { name: "", phone: "", photo: "" };
+    app.coverPhoto = kvMap.coverPhoto || "";
+    app.notebook = Array.isArray(kvMap.notebook) ? kvMap.notebook : [];
+    app.tasks = Array.isArray(kvMap.tasks) ? kvMap.tasks : [];
+    app.meetings = Array.isArray(kvMap.meetings) ? kvMap.meetings : [];
+    app.importHistory = Array.isArray(kvMap.importHistory) ? kvMap.importHistory : [];
+
+    const entryRows = await idbGetAll(STORES.entries);
+    entryRows.forEach((r) => { if (r && r.date) app.entries[r.date] = r; });
+
+    // One-time migration from legacy localStorage if IndexedDB is empty
+    if (!entryRows.length) {
+      try {
+        const legacy = JSON.parse(localStorage.getItem("dinacharyam_phone_entries_v1") || "{}");
+        const batch = Object.keys(legacy).map((k) => Object.assign({ date: k }, legacy[k]));
+        if (batch.length) { batch.forEach((b) => { app.entries[b.date] = b; }); await idbPutBatch(STORES.entries, batch); }
+      } catch (_) {}
+    }
+    if (!app.notebook.length) {
+      app.notebook.push({ id: "nb-" + Date.now(), title: "Page 1", tag: "notes", content: "", followDate: "", followTime: "", followAlarm: false, todos: [] });
+    }
+    updateQuotaMeter();
+  }
+
+  async function updateQuotaMeter() {
+    const el = document.getElementById("dbQuotaMeter");
+    if (!el) return;
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
+      const quotaMB = ((est.quota || 0) / (1024 * 1024)).toFixed(0);
+      el.textContent = `IndexedDB Usage: ${usedMB} MB / ${quotaMB} MB available · Fast pagination ON (${PAGE_SIZE}/page)`;
+    } else {
+      el.textContent = `IndexedDB Active · Fast pagination ON (${PAGE_SIZE}/page)`;
+    }
+  }
+
+  // Image auto-compressor for high performance
+  function compressImage(file, maxWidth = 1024, quality = 0.72) {
+    return new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", quality));
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  function applyTheme(themeName) {
+    app.theme = themeName || "classic";
+    document.body.classList.remove("dark-theme", "theme-ocean", "theme-emerald", "theme-sunset");
+    if (app.theme === "dark") document.body.classList.add("dark-theme");
+    else if (app.theme === "ocean") document.body.classList.add("theme-ocean");
+    else if (app.theme === "emerald") document.body.classList.add("theme-emerald");
+    else if (app.theme === "sunset") document.body.classList.add("theme-sunset");
+    document.querySelectorAll(".theme-chip").forEach((c) => c.classList.toggle("active", c.dataset.theme === app.theme));
+    saveKV("theme", app.theme);
+  }
+
+  function applyBackground(bg) {
+    app.bgConfig = bg || { type: "none", value: "" };
+    saveKV("bgConfig", app.bgConfig);
+    if (app.bgConfig.type === "preset") {
+      const preset = BG_PRESETS.find((p) => p.id === app.bgConfig.value);
+      if (preset) {
+        const uri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(preset.svg);
+        document.body.style.backgroundImage = `url("${uri}")`;
+        document.body.style.backgroundSize = "cover";
+        document.body.style.backgroundPosition = "center";
+      }
+    } else if (app.bgConfig.type === "custom" && app.bgConfig.value) {
+      document.body.style.backgroundImage = `url("${app.bgConfig.value}")`;
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundPosition = "center";
+    } else {
+      document.body.style.backgroundImage = "";
+    }
+    renderBgPresets();
+  }
+
+  function renderBgPresets() {
+    const grid = document.getElementById("bgPresetGrid"); if (!grid) return;
+    grid.innerHTML = "";
+    BG_PRESETS.forEach((p) => {
+      const card = document.createElement("div");
+      card.className = "bg-preset-card" + (app.bgConfig.type === "preset" && app.bgConfig.value === p.id ? " active" : "");
+      const uri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(p.svg);
+      card.innerHTML = `<img class="bg-preset-thumb" src="${uri}" alt="${p.label}" /><div>${p.label}</div>`;
+      card.addEventListener("click", () => applyBackground({ type: "preset", value: p.id }));
+      grid.appendChild(card);
+    });
+  }
+
+  function updateCoverUI() {
+    document.getElementById("coverOwnerName").textContent = app.profile.name || "Your Name";
+    document.getElementById("coverOwnerEmail").textContent = app.gmailId || "yourname@gmail.com";
+    document.getElementById("coverOwnerPhone").textContent = app.profile.phone || "";
+    const bgEl = document.getElementById("coverBgPhoto");
+    if (app.coverPhoto) { bgEl.src = app.coverPhoto; bgEl.style.display = "block"; }
+    else { bgEl.style.display = "none"; }
+  }
+  function openCoverToDiary() {
+    const overlay = document.getElementById("diaryCoverOverlay");
+    const card = document.getElementById("coverBookCard");
+    card.classList.add("cover-opening");
+    setTimeout(() => { overlay.classList.add("cover-hidden"); card.classList.remove("cover-opening"); }, 420);
+  }
+  function showCoverPage() { updateCoverUI(); document.getElementById("diaryCoverOverlay").classList.remove("cover-hidden"); }
+
+  function getPage(date) {
+    if (!app.entries[date]) app.entries[date] = { date, title: "", content: "", location: "", highlight: "", moments: [], photos: [] };
+    return app.entries[date];
+  }
+  function addDays(dateStr, diff) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dt = new Date(y, m - 1, d + diff);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  }
+  let pendingConfirmCallback = null;
+  function closePopupModal() {
+    pendingConfirmCallback = null;
+    document.getElementById("cancelPopupBtn").style.display = "none";
+    document.getElementById("confirmPopupYesBtn").style.display = "none";
+    document.getElementById("closePopupBtn").style.display = "";
+    document.getElementById("popupBackdrop").classList.remove("open");
+  }
+  function triggerPopup(title, message) {
+    pendingConfirmCallback = null;
+    document.getElementById("cancelPopupBtn").style.display = "none";
+    document.getElementById("confirmPopupYesBtn").style.display = "none";
+    document.getElementById("closePopupBtn").style.display = "";
+    document.getElementById("popupTitle").textContent = title;
+    document.getElementById("popupMessage").textContent = message;
+    document.getElementById("popupClock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    document.getElementById("popupBackdrop").classList.add("open");
+  }
+  function askDeleteConfirm(message, onYes) {
+    pendingConfirmCallback = onYes;
+    document.getElementById("popupTitle").textContent = "🗑️ Confirm Delete";
+    document.getElementById("popupMessage").textContent = message;
+    document.getElementById("popupClock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    document.getElementById("closePopupBtn").style.display = "none";
+    document.getElementById("cancelPopupBtn").style.display = "";
+    document.getElementById("confirmPopupYesBtn").style.display = "";
+    document.getElementById("popupBackdrop").classList.add("open");
+  }
+  function downloadBlob(filename, content, mime) {
+    const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+  }
+  function csvEsc(val) { return `"${String(val == null ? "" : val).replace(/"/g, '""')}"`; }
+  function parseCsv(text) {
+    const rows = []; let row = [], cell = "", inQ = false;
+    const clean = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i], nx = clean[i + 1];
+      if (inQ) { if (ch === '"' && nx === '"') { cell += '"'; i++; } else if (ch === '"') inQ = false; else cell += ch; }
+      else { if (ch === '"') inQ = true; else if (ch === ",") { row.push(cell.trim()); cell = ""; } else if (ch === "\n") { row.push(cell.trim()); if (row.some((v) => v !== "")) rows.push(row); row = []; cell = ""; } else cell += ch; }
+    }
+    row.push(cell.trim()); if (row.some((v) => v !== "")) rows.push(row);
+    return rows;
+  }
+
+  function updateModeCounts() {
+    document.getElementById("mcDiaryCount").textContent = `${Object.keys(app.entries).length} entries`;
+    document.getElementById("mcNbCount").textContent = `${app.notebook.length} pages`;
+    document.getElementById("mcTasksCount").textContent = `${app.tasks.filter((t) => t.status !== "done").length} pending`;
+  }
+  function switchMode(mode) {
+    app.mode = mode;
+    document.querySelectorAll(".mode-card").forEach((c) => c.classList.toggle("active", c.dataset.mode === mode));
+    document.querySelectorAll(".sub-mode").forEach((s) => s.classList.toggle("active", s.id === "mode-" + mode));
+    if (mode === "notebook") renderNotebook();
+    if (mode === "tasks") renderDeadlines();
+  }
+  function renderStrip() {
+    const strip = document.getElementById("dayStrip"); strip.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    for (let o = -3; o <= 3; o++) {
+      const dk = addDays(app.date, o);
+      const [y, m, d] = dk.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const wd = dt.toLocaleDateString("en-US", { weekday: "short" });
+      const pill = document.createElement("div");
+      pill.className = "day-pill" + (dk === app.date ? " active" : "");
+      const has = Boolean(app.entries[dk] && (app.entries[dk].content || app.entries[dk].title));
+      pill.innerHTML = `<div style="font-size:0.68rem;">${wd}</div><div style="font-weight:700; font-size:0.95rem;">${d}</div>${has ? '<div class="entry-dot"></div>' : '<div style="height:9px;"></div>'}`;
+      pill.addEventListener("click", () => { app.date = dk; renderDiary(); renderStrip(); });
+      frag.appendChild(pill);
+    }
+    strip.appendChild(frag);
+  }
+  function updateDiaryDateHeader(p) {
+    const [y, m, d] = app.date.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const monthName = dt.toLocaleDateString("en-US", { month: "long" }).toUpperCase();
+    const weekdayName = dt.toLocaleDateString("en-US", { weekday: "long" });
+    const now = new Date();
+    const diff = Math.round((dt - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    const rel = diff === 0 ? " · <span class=\"jdh-rel\">Today</span>" : diff === 1 ? " · <span class=\"jdh-rel\">Tomorrow</span>" : diff === -1 ? " · <span class=\"jdh-rel\">Yesterday</span>" : "";
+    const doy = Math.floor((dt - new Date(y, 0, 1)) / 86400000) + 1;
+    const words = (p.content || "").trim() ? (p.content || "").trim().split(/\s+/).length : 0;
+    document.getElementById("jdhDayNum").textContent = String(d).padStart(2, "0");
+    document.getElementById("jdhMonthYear").textContent = `${monthName} ${y}`;
+    document.getElementById("jdhWeekdayRel").innerHTML = `${weekdayName}${rel}`;
+    document.getElementById("jdhDayOfYear").textContent = `Day ${doy} / 365`;
+    document.getElementById("saveStatus").textContent = `${words} words · Auto-saved to IndexedDB`;
+    document.getElementById("jdhGmailStatus").textContent = app.gmailId ? `Synced to ${app.gmailId}` : "Connect Gmail ID in Settings";
+  }
+  function renderDiary() {
+    const p = getPage(app.date);
+    updateDiaryDateHeader(p);
+    document.getElementById("entryTitle").value = p.title || "";
+    document.getElementById("entryContent").value = p.content || "";
+    document.getElementById("entryHighlight").value = p.highlight || "";
+    const tWrap = document.getElementById("tasksList"); tWrap.innerHTML = "";
+    const tFrag = document.createDocumentFragment();
+    (p.moments || []).filter((m) => m.category === "task").forEach((item) => {
+      const row = document.createElement("div"); row.className = "list-item";
+      row.innerHTML = `<div><strong>${escapeHtml(item.text)}</strong><div style="font-size:0.72rem; color:var(--accent-teal);">⏰ ${item.reminderTime || "No time"}</div></div><button type="button" class="btn-soft" style="padding:3px 8px;">✕</button>`;
+      row.querySelector("button").addEventListener("click", () => { p.moments = p.moments.filter((x) => x.id !== item.id); saveEntry(app.date, p); renderDiary(); });
+      tFrag.appendChild(row);
+    });
+    tWrap.appendChild(tFrag);
+    const gWrap = document.getElementById("photoGrid"); gWrap.innerHTML = "";
+    (p.photos || []).forEach((src) => {
+      const img = document.createElement("img"); img.src = src; img.className = "photo-item"; img.loading = "lazy";
+      img.addEventListener("click", () => { document.getElementById("lightboxPhoto").src = src; document.getElementById("lightboxBackdrop").classList.add("open"); });
+      gWrap.appendChild(img);
+    });
+    updateModeCounts();
+  }
+  function renderNotebook() {
+    if (app.nbIndex >= app.notebook.length) app.nbIndex = Math.max(0, app.notebook.length - 1);
+    const strip = document.getElementById("nbPageStrip"); strip.innerHTML = "";
+    const start = Math.max(0, app.nbIndex - 15);
+    const end = Math.min(app.notebook.length, start + 30);
+    for (let i = start; i < end; i++) {
+      const pg = app.notebook[i];
+      const pill = document.createElement("div"); pill.className = "day-pill" + (i === app.nbIndex ? " active" : "");
+      if (i === app.nbIndex) pill.style.background = "var(--accent-amber)";
+      pill.innerHTML = `<div style="font-size:0.68rem;">P${i + 1}</div><div style="font-size:0.72rem; font-weight:700; max-width:52px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(pg.title || "Note")}</div>`;
+      pill.addEventListener("click", () => { app.nbIndex = i; renderNotebook(); });
+      strip.appendChild(pill);
+    }
+    const cur = app.notebook[app.nbIndex]; if (!cur) return;
+    document.getElementById("nbPageHeading").textContent = `📒 Page ${app.nbIndex + 1} / ${app.notebook.length}`;
+    document.getElementById("nbTitle").value = cur.title || "";
+    document.getElementById("nbTag").value = cur.tag || "general";
+    document.getElementById("nbContent").value = cur.content || "";
+    document.getElementById("nbFollowDate").value = cur.followDate || "";
+    document.getElementById("nbFollowTime").value = cur.followTime || "";
+    document.getElementById("nbFollowAlarm").checked = Boolean(cur.followAlarm);
+    document.getElementById("nbFollowUpBox").style.display = cur.tag === "followup" ? "block" : "none";
+    document.getElementById("nbTodoBox").style.display = cur.tag === "todo" ? "block" : "none";
+    const todoWrap = document.getElementById("nbTodoList"); todoWrap.innerHTML = "";
+    (cur.todos || []).forEach((td) => {
+      const row = document.createElement("div"); row.className = "list-item";
+      row.innerHTML = `<label style="display:flex; align-items:center; gap:8px; flex:1;"><input type="checkbox" ${td.done ? "checked" : ""} /><span style="${td.done ? "text-decoration:line-through; opacity:0.6;" : ""}">${escapeHtml(td.text)}</span></label><button type="button" class="btn-soft" style="padding:3px 8px;">✕</button>`;
+      row.querySelector("input").addEventListener("change", (e) => { td.done = e.target.checked; saveCollections(); renderNotebook(); });
+      row.querySelector("button").addEventListener("click", () => { cur.todos = cur.todos.filter((x) => x.id !== td.id); saveCollections(); renderNotebook(); });
+      todoWrap.appendChild(row);
+    });
+    updateModeCounts();
+  }
+  function renderDeadlines() {
+    const today = todayKey();
+    const total = app.tasks.length;
+    const done = app.tasks.filter((t) => t.status === "done").length;
+    const overdue = app.tasks.filter((t) => t.dueDate && t.status !== "done" && t.dueDate < today).length;
+    const dueToday = app.tasks.filter((t) => t.dueDate === today && t.status !== "done").length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("kpiTotal").textContent = total;
+    document.getElementById("kpiOverdue").textContent = overdue;
+    document.getElementById("kpiToday").textContent = dueToday;
+    document.getElementById("kpiDone").textContent = done;
+    document.getElementById("dlCompletionBadge").textContent = `${pct}% Done`;
+    document.getElementById("dlProgressFill").style.width = `${pct}%`;
+
+    const filtered = app.tasks.filter((t) => {
+      if (app.dlFilter === "overdue") return t.dueDate && t.status !== "done" && t.dueDate < today;
+      if (app.dlFilter === "today") return t.dueDate === today && t.status !== "done";
+      if (app.dlFilter === "inprogress") return t.status === "inprogress";
+      if (app.dlFilter === "waiting") return t.status === "waiting";
+      if (app.dlFilter === "done") return t.status === "done";
+      return true;
+    });
+    const list = document.getElementById("dlList"); list.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    filtered.slice(0, app.dlLimit).forEach((t) => {
+      const card = document.createElement("div"); card.className = `task-card prio-${t.priority || "medium"}`;
+      card.innerHTML = `<div style="display:flex; justify-content:space-between; gap:8px;"><div><strong>${escapeHtml(t.title)}</strong><div style="font-size:0.78rem; color:var(--ink-muted);">${escapeHtml(t.desc || "")}</div></div><span class="badge badge-indigo">${(t.status || "todo").toUpperCase()}</span></div><div style="display:flex; gap:6px; margin-top:8px;"><button type="button" class="btn-soft" data-act="cycle" style="padding:4px 8px; font-size:0.72rem;">↻ Status</button><button type="button" class="btn-soft" data-act="del" style="padding:4px 8px; font-size:0.72rem; color:var(--accent-rose);">🗑</button></div>`;
+      card.querySelector('[data-act="cycle"]').addEventListener("click", () => { const ord = ["todo", "inprogress", "waiting", "done"]; t.status = ord[(ord.indexOf(t.status) + 1) % ord.length]; saveCollections(); renderDeadlines(); });
+      card.querySelector('[data-act="del"]').addEventListener("click", () => { app.tasks = app.tasks.filter((x) => x.id !== t.id); saveCollections(); renderDeadlines(); });
+      frag.appendChild(card);
+    });
+    list.appendChild(frag);
+    document.getElementById("dlLoadMoreWrap").style.display = filtered.length > app.dlLimit ? "block" : "none";
+    updateModeCounts();
+  }
+  function getFilteredMeetings() {
+    const f = document.getElementById("mtgFromDate")?.value || "";
+    const t = document.getElementById("mtgToDate")?.value || "";
+    return app.meetings.filter((m) => {
+      if (f && (m.date || "") < f) return false;
+      if (t && (m.date || "") > t) return false;
+      return true;
+    });
+  }
+  function renderMeetings() {
+    const filtered = getFilteredMeetings();
+    document.getElementById("mtgCountBadge").textContent = `${filtered.length} / ${app.meetings.length} meetings`;
+    const list = document.getElementById("mtgList"); list.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    filtered.slice(0, app.mtgLimit).forEach((m) => {
+      const checked = app.mtgSelected.has(m.id) ? "checked" : "";
+      const card = document.createElement("div"); card.className = "task-card";
+      card.innerHTML = `<div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;"><label style="display:flex; gap:8px; align-items:flex-start; flex:1;"><input type="checkbox" class="mtg-chk" ${checked} /><strong>${escapeHtml(m.subject)}</strong></label><span class="badge badge-emerald">${(m.status || "open").toUpperCase()}</span></div><div style="font-size:0.76rem; color:var(--ink-muted); margin-top:4px;">📅 ${m.date || ""} ${m.time || ""} · ${escapeHtml(m.attendees || "")}</div>${m.notes ? `<div style="font-size:0.84rem; margin-top:6px;">${escapeHtml(m.notes)}</div>` : ""}${m.followUp ? `<div style="font-size:0.8rem; color:var(--accent-teal); margin-top:6px;"><strong>Follow-Up:</strong> ${escapeHtml(m.followUp)}</div>` : ""}<div style="display:flex; gap:6px; margin-top:8px;"><button type="button" class="btn-soft" data-act="wa" style="padding:4px 9px; font-size:0.74rem;">WhatsApp</button><button type="button" class="btn-soft" data-act="del" style="padding:4px 9px; font-size:0.74rem; color:var(--accent-rose);">🗑</button></div>`;
+      card.querySelector(".mtg-chk").addEventListener("change", (e) => { if (e.target.checked) app.mtgSelected.add(m.id); else app.mtgSelected.delete(m.id); });
+      card.querySelector('[data-act="wa"]').addEventListener("click", () => window.open(`https://wa.me/?text=${encodeURIComponent(`🤝 Meeting: ${m.subject}
+Date: ${m.date || ""} ${m.time || ""}
+Notes: ${m.notes}
+Follow-Up: ${m.followUp}`)}`, "_blank"));
+      card.querySelector('[data-act="del"]').addEventListener("click", () => { app.meetings = app.meetings.filter((x) => x.id !== m.id); app.mtgSelected.delete(m.id); saveCollections(); renderMeetings(); });
+      frag.appendChild(card);
+    });
+    list.appendChild(frag);
+    document.getElementById("mtgLoadMoreWrap").style.display = filtered.length > app.mtgLimit ? "block" : "none";
+  }
+  function renderCalendar() {
+    const dt = new Date(app.calYear, app.calMonth, 1);
+    document.getElementById("calLabel").textContent = dt.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const grid = document.getElementById("calGrid"); grid.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < dt.getDay(); i++) frag.appendChild(document.createElement("div"));
+    const totalDays = new Date(app.calYear, app.calMonth + 1, 0).getDate();
+    for (let d = 1; d <= totalDays; d++) {
+      const dk = `${app.calYear}-${String(app.calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "day-pill" + (dk === app.date ? " active" : ""); btn.style.minWidth = "0"; btn.textContent = d;
+      btn.addEventListener("click", () => { app.date = dk; openView("today"); switchMode("diary"); renderDiary(); renderStrip(); });
+      frag.appendChild(btn);
+    }
+    grid.appendChild(frag);
+  }
+  function getTimelineRecords() {
+    const q = (document.getElementById("searchBox").value || "").toLowerCase();
+    const f = document.getElementById("tlFromDate")?.value || "";
+    const t = document.getElementById("tlToDate")?.value || "";
+    const matches = [];
+    if (app.tlMode === "diary") {
+      Object.keys(app.entries).sort().reverse().forEach((dk) => {
+        const e = app.entries[dk]; if (!e || (!e.title && !e.content && !e.location)) return;
+        if (f && dk < f) return;
+        if (t && dk > t) return;
+        if (q && !`${dk} ${e.title || ""} ${e.location || ""} ${e.content || ""}`.toLowerCase().includes(q)) return;
+        matches.push({ id: "d:" + dk, date: dk, title: e.title || e.location || "(Entry)", meta: e.location || "", body: e.content || "", onOpen: () => { app.date = dk; openView("today"); switchMode("diary"); renderDiary(); renderStrip(); } });
+      });
+    } else if (app.tlMode === "notebook") {
+      app.notebook.forEach((n, idx) => {
+        const dt = n.followDate || "";
+        if (f && dt && dt < f) return;
+        if (t && dt && dt > t) return;
+        if (q && !`${n.title || ""} ${n.tag || ""} ${n.content || ""} ${dt}`.toLowerCase().includes(q)) return;
+        matches.push({ id: "n:" + (n.id || idx), date: dt || `Page ${idx + 1}`, title: n.title || `Page ${idx + 1}`, meta: n.tag || "notes", body: n.content || "", onOpen: () => { app.nbIndex = idx; openView("today"); switchMode("notebook"); renderNotebook(); } });
+      });
+    } else {
+      app.tasks.forEach((tk, idx) => {
+        const dt = tk.dueDate || "";
+        if (f && dt && dt < f) return;
+        if (t && dt && dt > t) return;
+        if (q && !`${tk.title || ""} ${tk.desc || ""} ${tk.status || ""} ${tk.category || ""} ${dt}`.toLowerCase().includes(q)) return;
+        matches.push({ id: "t:" + (tk.id || idx), date: dt || "No due date", title: tk.title || "(Deadline)", meta: `${(tk.status || "todo").toUpperCase()} · ${tk.priority || "medium"}`, body: tk.desc || "", onOpen: () => { openView("today"); switchMode("tasks"); renderDeadlines(); } });
+      });
+    }
+    return matches;
+  }
+  function renderTimeline() {
+    const out = document.getElementById("timelineList"); out.innerHTML = "";
+    const matches = getTimelineRecords();
+    document.getElementById("tlCountInfo").textContent = `Showing ${Math.min(app.tlLimit, matches.length)} of ${matches.length} records · Selected: ${app.tlSelected.size}`;
+    const frag = document.createDocumentFragment();
+    matches.slice(0, app.tlLimit).forEach((rec) => {
+      const checked = app.tlSelected.has(rec.id) ? "checked" : "";
+      const row = document.createElement("div"); row.className = "list-item";
+      row.innerHTML = `<div style="display:flex; gap:8px; align-items:flex-start; flex:1;"><input type="checkbox" class="tl-chk" ${checked} style="margin-top:3px;" /><div class="tl-open" style="cursor:pointer; flex:1;"><strong>${escapeHtml(rec.date)} · ${escapeHtml(rec.title)}</strong>${rec.meta ? ` <span class="badge badge-indigo">${escapeHtml(rec.meta)}</span>` : ""}<div style="font-size:0.78rem; color:var(--ink-muted);">${escapeHtml((rec.body || "").slice(0, 140))}</div></div></div>`;
+      row.querySelector(".tl-chk").addEventListener("change", (e) => { if (e.target.checked) app.tlSelected.add(rec.id); else app.tlSelected.delete(rec.id); document.getElementById("tlCountInfo").textContent = `Showing ${Math.min(app.tlLimit, matches.length)} of ${matches.length} records · Selected: ${app.tlSelected.size}`; });
+      row.querySelector(".tl-open").addEventListener("click", rec.onOpen);
+      frag.appendChild(row);
+    });
+    out.appendChild(frag);
+    document.getElementById("tlLoadMoreWrap").style.display = matches.length > app.tlLimit ? "block" : "none";
+  }
+  function getFilteredExpenses() {
+    const f = document.getElementById("expFromDate")?.value || "";
+    const t = document.getElementById("expToDate")?.value || "";
+    const items = [];
+    Object.keys(app.entries).sort().reverse().forEach((dk) => {
+      if (f && dk < f) return;
+      if (t && dk > t) return;
+      (app.entries[dk].moments || []).filter((m) => m.category === "expense").forEach((m, idx) => {
+        const amt = parseFloat(m.amount) || 0;
+        items.push({ id: m.id || `${dk}-${idx}`, dk, text: m.text, amt });
+      });
+    });
+    return items;
+  }
+  function renderExpenses() {
+    const items = getFilteredExpenses();
+    let total = 0, daySum = 0;
+    items.forEach((it) => { total += it.amt; if (it.dk === app.date) daySum += it.amt; });
+    const list = document.getElementById("expenseList"); list.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    items.slice(0, app.expLimit).forEach((it) => {
+      const checked = app.expSelected.has(it.id) ? "checked" : "";
+      const row = document.createElement("div"); row.className = "list-item";
+      row.innerHTML = `<label style="display:flex; gap:8px; align-items:center; flex:1;"><input type="checkbox" class="exp-chk" ${checked} /><strong>${it.dk} · ${escapeHtml(it.text)}</strong></label><strong>${it.amt.toFixed(2)}</strong>`;
+      row.querySelector(".exp-chk").addEventListener("change", (e) => { if (e.target.checked) app.expSelected.add(it.id); else app.expSelected.delete(it.id); });
+      frag.appendChild(row);
+    });
+    list.appendChild(frag);
+    document.getElementById("totalExpenseBadge").textContent = `Total: ${total.toFixed(2)}`;
+    document.getElementById("dayExpenseText").textContent = `Date (${app.date}): ${daySum.toFixed(2)} · Showing ${Math.min(app.expLimit, items.length)} of ${items.length} · Selected: ${app.expSelected.size}`;
+    document.getElementById("expLoadMoreWrap").style.display = items.length > app.expLimit ? "block" : "none";
+  }
+  function renderProfileUI() {
+    document.getElementById("profileNameInput").value = app.profile.name || "";
+    document.getElementById("gmailBackupId").value = app.gmailId || "";
+    document.getElementById("profilePhoneInput").value = app.profile.phone || "";
+    const av = document.getElementById("profileAvatarBtn");
+    av.innerHTML = app.profile.photo ? `<img src="${app.profile.photo}" alt="Profile" />` : "📷";
+    document.getElementById("gmailStatusText").textContent = app.gmailId ? `✅ Connected: ${app.gmailId}` : "Gmail ID not connected yet.";
+    document.getElementById("t_appSub").textContent = app.profile.name ? `${app.profile.name} · High-Perf Engine` : "High-Capacity IndexedDB Engine";
+    updateCoverUI();
+  }
+  function openView(name) {
+    document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.getElementById("view-" + name).classList.add("active");
+    const btn = document.querySelector(`.tab-btn[data-view="${name}"]`); if (btn) btn.classList.add("active");
+    if (name === "calendar") renderCalendar();
+    if (name === "history") renderTimeline();
+    if (name === "meetings") renderMeetings();
+    if (name === "expenses") renderExpenses();
+    if (name === "memory") updateQuotaMeter();
+  }
+  function renderAll() {
+    applyTheme(app.theme); applyBackground(app.bgConfig);
+    renderStrip(); renderDiary(); renderNotebook(); renderDeadlines(); renderMeetings(); renderCalendar(); renderTimeline(); renderExpenses(); renderProfileUI();
+    idbGetAll(STORES.kv).then((kvs) => {
+      const m = {}; kvs.forEach((r) => { m[r.key] = r.val; });
+      if (m.diaryWrapHeight) document.getElementById("diaryResizeWrap").style.height = m.diaryWrapHeight + "px";
+      if (m.nbWrapHeight) document.getElementById("nbResizeWrap").style.height = m.nbWrapHeight + "px";
+    });
+    document.getElementById("phoneMemInfo").textContent = `${Object.keys(app.entries).length} diary days · ${app.notebook.length} notebook pages · ${app.tasks.length} deadlines · ${app.meetings.length} meetings`;
+    const ihBox = document.getElementById("importHistoryBox");
+    if (ihBox) {
+      if (app.importHistory && app.importHistory.length) {
+        const last = app.importHistory[0];
+        ihBox.textContent = `Last bulk update: ${last.count} days (${last.range}) from "${last.file}" on ${last.ts}`;
+      } else {
+        ihBox.textContent = "";
+      }
+    }
+  }
+
+  // Event Bindings
+  document.getElementById("openDiaryCoverBtn").addEventListener("click", (e) => { e.stopPropagation(); openCoverToDiary(); });
+  document.getElementById("coverBookCard").addEventListener("click", openCoverToDiary);
+  document.getElementById("showCoverBtn").addEventListener("click", showCoverPage);
+  document.getElementById("previewCoverBtn").addEventListener("click", showCoverPage);
+  document.querySelectorAll(".mode-card").forEach((c) => c.addEventListener("click", () => switchMode(c.dataset.mode)));
+  document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => openView(b.dataset.view)));
+  document.getElementById("todayJumpBtn").addEventListener("click", () => { app.date = todayKey(); renderDiary(); renderStrip(); });
+  document.getElementById("cornerPeel").addEventListener("click", () => goDiaryPage(1));
+  document.getElementById("prevPageBtn").addEventListener("click", () => goDiaryPage(-1));
+  document.getElementById("nextPageBtn").addEventListener("click", () => goDiaryPage(1));
+
+  ["entryTitle", "entryContent", "entryHighlight"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", () => {
+      const p = getPage(app.date);
+      p.title = document.getElementById("entryTitle").value;
+      p.content = document.getElementById("entryContent").value;
+      p.highlight = document.getElementById("entryHighlight").value;
+      updateDiaryDateHeader(p);
+      clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveEntry(app.date, p); updateModeCounts(); }, 250);
+    });
+  });
+
+  document.getElementById("addMomentBtn").addEventListener("click", () => {
+    const text = document.getElementById("momentText").value.trim();
+    const category = document.getElementById("momentCat").value;
+    const reminderTime = document.getElementById("momentTime").value;
+    const amount = document.getElementById("momentAmt").value;
+    if (!text && !amount) return;
+    const p = getPage(app.date); p.moments = p.moments || [];
+    p.moments.push({ id: "m-" + Date.now(), text: text || category, category, reminderTime, amount, done: false });
+    document.getElementById("momentText").value = ""; document.getElementById("momentAmt").value = "";
+    saveEntry(app.date, p); renderDiary();
+  });
+
+  document.getElementById("photoPickBtn").addEventListener("click", () => document.getElementById("photoFile").click());
+  document.getElementById("photoFile").addEventListener("change", async (e) => {
+    const p = getPage(app.date); p.photos = p.photos || [];
+    for (const f of Array.from(e.target.files || [])) {
+      const dataUrl = await compressImage(f, 1024, 0.72);
+      p.photos.push(dataUrl);
+    }
+    saveEntry(app.date, p); renderDiary(); updateQuotaMeter();
+  });
+
+  ["nbTitle", "nbTag", "nbContent", "nbFollowDate", "nbFollowTime", "nbFollowAlarm"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", () => {
+      const cur = app.notebook[app.nbIndex]; if (!cur) return;
+      cur.title = document.getElementById("nbTitle").value; cur.tag = document.getElementById("nbTag").value;
+      cur.content = document.getElementById("nbContent").value; cur.followDate = document.getElementById("nbFollowDate").value;
+      cur.followTime = document.getElementById("nbFollowTime").value; cur.followAlarm = document.getElementById("nbFollowAlarm").checked;
+      document.getElementById("nbFollowUpBox").style.display = cur.tag === "followup" ? "block" : "none";
+      document.getElementById("nbTodoBox").style.display = cur.tag === "todo" ? "block" : "none";
+      clearTimeout(saveTimer); saveTimer = setTimeout(saveCollections, 250);
+    });
+  });
+  document.getElementById("nbTodoAddBtn").addEventListener("click", () => {
+    const v = document.getElementById("nbTodoInput").value.trim(); if (!v) return;
+    const cur = app.notebook[app.nbIndex]; cur.todos = cur.todos || []; cur.todos.push({ id: "td-" + Date.now(), text: v, done: false });
+    document.getElementById("nbTodoInput").value = ""; saveCollections(); renderNotebook();
+  });
+  document.getElementById("nbAddPageBtn").addEventListener("click", () => { app.notebook.push({ id: "nb-" + Date.now(), title: `Page ${app.notebook.length + 1}`, tag: "notes", content: "", todos: [] }); app.nbIndex = app.notebook.length - 1; saveCollections(); renderNotebook(); });
+  document.getElementById("nbDelPageBtn").addEventListener("click", () => { if (app.notebook.length <= 1) return; app.notebook.splice(app.nbIndex, 1); app.nbIndex = Math.max(0, app.nbIndex - 1); saveCollections(); renderNotebook(); });
+  function animateSheet(sheetId, dir) {
+    const el = document.getElementById(sheetId);
+    if (!el) return;
+    el.classList.remove("flip-next", "flip-prev");
+    void el.offsetWidth;
+    el.classList.add(dir === "prev" ? "flip-prev" : "flip-next");
+    setTimeout(() => el.classList.remove("flip-next", "flip-prev"), 360);
+  }
+  function flushNotebookEdit() {
+    const cur = app.notebook[app.nbIndex]; if (!cur) return;
+    cur.title = document.getElementById("nbTitle").value;
+    cur.tag = document.getElementById("nbTag").value;
+    cur.content = document.getElementById("nbContent").value;
+    cur.followDate = document.getElementById("nbFollowDate").value;
+    cur.followTime = document.getElementById("nbFollowTime").value;
+    cur.followAlarm = document.getElementById("nbFollowAlarm").checked;
+    saveCollections();
+  }
+  function goDiaryPage(delta) {
+    app.date = addDays(app.date, delta);
+    renderDiary(); renderStrip();
+    animateSheet("diarySheet", delta < 0 ? "prev" : "next");
+  }
+  function goNotebookPage(delta) {
+    flushNotebookEdit();
+    if (!app.notebook.length) return;
+    const nextIdx = app.nbIndex + delta;
+    if (nextIdx >= 0 && nextIdx < app.notebook.length) {
+      app.nbIndex = nextIdx;
+      renderNotebook();
+      animateSheet("nbSheet", delta < 0 ? "prev" : "next");
+    } else if (nextIdx >= app.notebook.length) {
+      app.notebook.push({
+        id: "nb-" + Date.now(),
+        title: `Page ${app.notebook.length + 1}`,
+        tag: "notes",
+        content: "",
+        followDate: "",
+        followTime: "",
+        followAlarm: false,
+        todos: []
+      });
+      app.nbIndex = app.notebook.length - 1;
+      saveCollections();
+      renderNotebook();
+      animateSheet("nbSheet", "next");
+    }
+  }
+  document.getElementById("nbPrevBtn").addEventListener("click", () => goNotebookPage(-1));
+  document.getElementById("nbNextBtn").addEventListener("click", () => goNotebookPage(1));
+
+  // Vertical resize handle for Diary & Notebook writing pages
+  function bindVerticalResize(handleId, wrapId, kvKey) {
+    const handle = document.getElementById(handleId);
+    const wrap = document.getElementById(wrapId);
+    if (!handle || !wrap) return;
+    let startY = 0, startH = 0, dragging = false;
+    handle.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      dragging = true; startY = e.clientY; startH = wrap.getBoundingClientRect().height;
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const nextH = Math.max(260, Math.min(960, startH + (e.clientY - startY)));
+      wrap.style.height = nextH + "px";
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      saveKV(kvKey, wrap.getBoundingClientRect().height);
+    };
+    handle.addEventListener("pointerup", endDrag);
+    handle.addEventListener("pointercancel", endDrag);
+  }
+  bindVerticalResize("diaryResizeHandle", "diaryResizeWrap", "diaryWrapHeight");
+  bindVerticalResize("nbResizeHandle", "nbResizeWrap", "nbWrapHeight");
+
+  // Swipe left/right to flip pages (ignores drags starting on resize handle or text selection)
+  function bindSwipeFlip(sheetId, onSwipe) {
+    const sheet = document.getElementById(sheetId);
+    if (!sheet) return;
+    let sx = 0, sy = 0, active = false;
+    sheet.addEventListener("touchstart", (e) => {
+      if (e.target.closest(".sheet-resize-handle")) return;
+      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; active = true;
+    }, { passive: true });
+    sheet.addEventListener("touchend", (e) => {
+      if (!active) return; active = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+        onSwipe(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  }
+  bindSwipeFlip("diarySheet", (dir) => goDiaryPage(dir));
+  bindSwipeFlip("nbSheet", (dir) => goNotebookPage(dir));
+
+  document.getElementById("dlSaveBtn").addEventListener("click", () => {
+    const title = document.getElementById("dlTitle").value.trim(); if (!title) return;
+    app.tasks.unshift({ id: "dl-" + Date.now(), title, desc: document.getElementById("dlDesc").value.trim(), priority: document.getElementById("dlPriority").value, status: document.getElementById("dlStatus").value, category: document.getElementById("dlCategory").value.trim(), dueDate: document.getElementById("dlDueDate").value, dueTime: document.getElementById("dlDueTime").value, alarm: document.getElementById("dlAlarm").checked });
+    ["dlTitle", "dlDesc", "dlCategory", "dlDueDate", "dlDueTime"].forEach((id) => document.getElementById(id).value = "");
+    saveCollections(); renderDeadlines();
+  });
+  document.querySelectorAll("[data-dlfilter]").forEach((b) => b.addEventListener("click", () => { app.dlFilter = b.dataset.dlfilter; app.dlLimit = PAGE_SIZE; document.querySelectorAll("[data-dlfilter]").forEach((x) => x.classList.toggle("active", x === b)); renderDeadlines(); }));
+  document.getElementById("dlLoadMoreBtn").addEventListener("click", () => { app.dlLimit += PAGE_SIZE; renderDeadlines(); });
+  document.getElementById("tlLoadMoreBtn").addEventListener("click", () => { app.tlLimit += PAGE_SIZE; renderTimeline(); });
+  document.getElementById("mtgLoadMoreBtn").addEventListener("click", () => { app.mtgLimit += PAGE_SIZE; renderMeetings(); });
+  document.getElementById("expLoadMoreBtn").addEventListener("click", () => { app.expLimit += PAGE_SIZE; renderExpenses(); });
+
+  document.getElementById("mtgSaveBtn").addEventListener("click", () => {
+    const subject = document.getElementById("mtgSubject").value.trim(); if (!subject) return;
+    app.meetings.unshift({ id: "mtg-" + Date.now(), date: document.getElementById("mtgDate").value || todayKey(), time: document.getElementById("mtgTime").value, subject, attendees: document.getElementById("mtgAttendees").value.trim(), notes: document.getElementById("mtgNotes").value.trim(), followUp: document.getElementById("mtgFollowUp").value.trim(), followDate: document.getElementById("mtgFollowDate").value, status: document.getElementById("mtgStatus").value });
+    ["mtgSubject", "mtgAttendees", "mtgNotes", "mtgFollowUp"].forEach((id) => document.getElementById(id).value = "");
+    saveCollections(); renderMeetings();
+  });
+
+  document.getElementById("searchBox").addEventListener("input", () => {
+    clearTimeout(searchTimer); searchTimer = setTimeout(() => { app.tlLimit = PAGE_SIZE; renderTimeline(); }, 180);
+  });
+
+  document.getElementById("connectGmailBtn").addEventListener("click", () => {
+    app.profile.name = document.getElementById("profileNameInput").value.trim();
+    app.gmailId = document.getElementById("gmailBackupId").value.trim();
+    app.profile.phone = document.getElementById("profilePhoneInput").value.trim();
+    saveKV("gmailId", app.gmailId); saveKV("profile", app.profile);
+    renderProfileUI(); triggerPopup("✅ Profile Saved", "Profile & cover details updated.");
+  });
+  document.getElementById("profileAvatarBtn").addEventListener("click", () => document.getElementById("profilePhotoInput").click());
+  document.getElementById("profilePhotoInput").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; app.profile.photo = await compressImage(f, 360, 0.8); saveKV("profile", app.profile); renderProfileUI(); });
+  document.getElementById("removeProfilePhotoBtn").addEventListener("click", () => { app.profile.photo = ""; saveKV("profile", app.profile); renderProfileUI(); });
+
+  document.getElementById("uploadCoverPhotoBtn").addEventListener("click", () => document.getElementById("coverPhotoInput").click());
+  document.getElementById("coverPhotoInput").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; app.coverPhoto = await compressImage(f, 900, 0.78); saveKV("coverPhoto", app.coverPhoto); updateCoverUI(); });
+  document.getElementById("clearCoverPhotoBtn").addEventListener("click", () => { app.coverPhoto = ""; saveKV("coverPhoto", ""); updateCoverUI(); });
+
+  document.querySelectorAll(".theme-chip").forEach((c) => c.addEventListener("click", () => applyTheme(c.dataset.theme)));
+  document.getElementById("themeToggle").addEventListener("click", () => applyTheme(app.theme === "dark" ? "classic" : "dark"));
+  document.getElementById("uploadCustomBgBtn").addEventListener("click", () => document.getElementById("customBgInput").click());
+  document.getElementById("customBgInput").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const val = await compressImage(f, 1280, 0.72); applyBackground({ type: "custom", value: val }); });
+  document.getElementById("clearBgBtn").addEventListener("click", () => applyBackground({ type: "none", value: "" }));
+
+  document.getElementById("pickFolderBtn").addEventListener("click", async () => {
+    if (!window.showDirectoryPicker) { triggerPopup("ℹ️ Info", "Folder picker is supported in Chromium browsers. Use Backup .json on mobile."); return; }
+    try { app.folderHandle = await window.showDirectoryPicker({ mode: "readwrite" }); document.getElementById("folderPathStatus").textContent = `Selected folder: ${app.folderHandle.name}`; } catch (_) {}
+  });
+  document.getElementById("saveToFolderBtn").addEventListener("click", async () => {
+    const payload = JSON.stringify({ entries: app.entries, notebook: app.notebook, tasks: app.tasks, meetings: app.meetings });
+    if (app.folderHandle) {
+      try { const fh = await app.folderHandle.getFileHandle(`HFS-Backup-${todayKey()}.json`, { create: true }); const w = await fh.createWritable(); await w.write(payload); await w.close(); triggerPopup("✅ Saved", `Saved inside ${app.folderHandle.name}`); return; } catch (_) {}
+    }
+    downloadBlob(`HFS-Backup-${todayKey()}.json`, payload, "application/json");
+  });
+
+  document.getElementById("refreshMemBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("refreshMemBtn");
+    const prevText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "⏳ Syncing...";
+    try {
+      await loadAllData();
+      renderAll();
+      await updateQuotaMeter();
+      triggerPopup("✅ Synced", "IndexedDB memory synced cleanly.");
+    } catch (err) {
+      triggerPopup("⚠️ Sync Error", "Could not sync IndexedDB: " + (err && err.message ? err.message : "Unknown error"));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prevText;
+    }
+  });
+  document.getElementById("saveJsonBtn").addEventListener("click", () => downloadBlob(`hfs-full-backup-${todayKey()}.json`, JSON.stringify({ entries: app.entries, notebook: app.notebook, tasks: app.tasks, meetings: app.meetings }), "application/json"));
+  document.getElementById("loadJsonBtn").addEventListener("click", () => document.getElementById("jsonInput").click());
+  document.getElementById("jsonInput").addEventListener("change", (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = async (ev) => {
+      try {
+        const p = JSON.parse(ev.target.result);
+        if (p.entries) { const batch = Object.keys(p.entries).map((k) => Object.assign({ date: k }, p.entries[k])); batch.forEach((b) => { app.entries[b.date] = b; }); await idbPutBatch(STORES.entries, batch); }
+        if (Array.isArray(p.notebook)) app.notebook = p.notebook;
+        if (Array.isArray(p.tasks)) app.tasks = p.tasks;
+        if (Array.isArray(p.meetings)) app.meetings = p.meetings;
+        await saveCollections(); renderAll(); updateQuotaMeter();
+        triggerPopup("✅ Restored", "All data restored smoothly into IndexedDB.");
+      } catch (_) { triggerPopup("⚠️ Error", "Invalid JSON file."); }
+    };
+    r.readAsText(f);
+  });
+
+  // Helper for Excel (.xlsx) Export & Import
+  function exportToExcel(filename, sheetName, aoaRows) {
+    if (typeof XLSX !== "undefined") {
+      try {
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(aoaRows);
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        XLSX.writeFile(wb, filename);
+        return;
+      } catch (_) {}
+    }
+    const csv = "\uFEFF" + aoaRows.map((r) => r.map(csvEsc).join(",")).join("\n");
+    downloadBlob(filename.replace(/\.xlsx?$/i, ".csv"), csv, "text/csv");
+  }
+  function readExcelRows(file, cb) {
+    const isCsv = /\.csv$/i.test(file.name || "");
+    if (typeof XLSX === "undefined" || isCsv) {
+      const r = new FileReader();
+      r.onload = async (ev) => {
+        try {
+          await cb(parseCsv(ev.target.result || ""));
+        } catch (_) {
+          triggerPopup("⚠️ File Read Error", "Could not read this file.");
+        }
+      };
+      r.readAsText(file);
+      return;
+    }
+    const r = new FileReader();
+    r.onload = async (ev) => {
+      try {
+        const data = new Uint8Array(ev.target.result);
+        const wb = XLSX.read(data, { type: "array", cellDates: true });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
+        await cb(rows);
+      } catch (err) {
+        const fallbackReader = new FileReader();
+        fallbackReader.onload = async (ev2) => {
+          try { await cb(parseCsv(ev2.target.result || "")); }
+          catch (_) { triggerPopup("⚠️ Excel Read Error", "Could not read this file. Please use a valid .xlsx or .csv file."); }
+        };
+        fallbackReader.readAsText(file);
+      }
+    };
+    r.readAsArrayBuffer(file);
+  }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function normalizeExcelDate(val) {
+    if (val === null || val === undefined || val === "") return "";
+    if (val instanceof Date && !isNaN(val.getTime())) {
+      // Use local calendar fields (avoid UTC shift)
+      return `${val.getFullYear()}-${pad2(val.getMonth() + 1)}-${pad2(val.getDate())}`;
+    }
+    if (typeof val === "number" && val > 20000 && val < 80000) {
+      // Excel serial date (days since 1899-12-30)
+      const utcMs = Math.round((val - 25569) * 86400 * 1000);
+      const d = new Date(utcMs);
+      return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+    }
+    const s = String(val).trim();
+    if (!s) return "";
+    // YYYY-MM-DD or YYYY/MM/DD
+    let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if (m) return `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+    // DD-MM-YYYY or DD/MM/YYYY
+    m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+    if (m) return `${m[3]}-${pad2(m[2])}-${pad2(m[1])}`;
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+    return "";
+  }
+
+  // Reusable Excel Column Mapping Window
+  let pendingMapConfirm = null;
+  function closeMappingModal() {
+    document.getElementById("mappingBackdrop").classList.remove("open");
+    pendingMapConfirm = null;
+  }
+  document.getElementById("mapCancelBtn")?.addEventListener("click", closeMappingModal);
+  document.getElementById("mapConfirmBtn")?.addEventListener("click", async () => {
+    if (pendingMapConfirm) await pendingMapConfirm();
+    closeMappingModal();
+  });
+
+  function openMappingModal({ title, fileName, rows, fields, onConfirm }) {
+    const header = (rows[0] || []).map((h, idx) => String(h || `Column ${idx + 1}`).trim());
+    document.getElementById("mapTitle").textContent = title;
+    document.getElementById("mapRowCount").textContent = `${Math.max(0, rows.length - 1)} rows`;
+    document.getElementById("mapSubtitle").textContent = `File: ${fileName} — Verify exact column mapping before importing.`;
+
+    const selWrap = document.getElementById("mapSelectors");
+    selWrap.innerHTML = "";
+    const selects = {};
+
+    fields.forEach((f) => {
+      const rowDiv = document.createElement("div");
+      rowDiv.style.cssText = "display:grid; grid-template-columns:130px 1fr; align-items:center; gap:8px;";
+      const lbl = document.createElement("label");
+      lbl.style.cssText = "font-size:0.8rem; font-weight:700; color:var(--ink-primary);";
+      lbl.textContent = f.label + (f.required ? " *" : "");
+      const sel = document.createElement("select");
+      sel.className = "diary-select";
+      sel.style.padding = "7px 10px";
+      sel.style.fontSize = "0.82rem";
+      const noneOpt = document.createElement("option");
+      noneOpt.value = "-1";
+      noneOpt.textContent = "-- Not Mapped --";
+      sel.appendChild(noneOpt);
+      header.forEach((h, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${h} (Col ${idx + 1})`;
+        sel.appendChild(opt);
+      });
+      sel.value = String(f.defaultIdx >= 0 ? f.defaultIdx : -1);
+      selects[f.key] = sel;
+      rowDiv.appendChild(lbl);
+      rowDiv.appendChild(sel);
+      selWrap.appendChild(rowDiv);
+    });
+
+    function renderPreview() {
+      const map = {};
+      fields.forEach((f) => { map[f.key] = parseInt(selects[f.key].value, 10); });
+      const sampleRows = rows.slice(1, 4);
+      let htmlTbl = `<table style="width:100%; border-collapse:collapse;"><thead><tr>`;
+      fields.forEach((f) => {
+        htmlTbl += `<th style="text-align:left; padding:4px; border-bottom:1px solid var(--glass-border);">${escapeHtml(f.label)}</th>`;
+      });
+      htmlTbl += `</tr></thead><tbody>`;
+      sampleRows.forEach((r) => {
+        htmlTbl += `<tr>`;
+        fields.forEach((f) => {
+          const ci = map[f.key];
+          let v = ci >= 0 && r ? r[ci] : "";
+          if (f.key.toLowerCase().includes("date") && v !== "") v = normalizeExcelDate(v) || String(v);
+          htmlTbl += `<td style="padding:4px; border-bottom:1px solid rgba(100,116,139,0.12); max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(String(v || ""))}</td>`;
+        });
+        htmlTbl += `</tr>`;
+      });
+      htmlTbl += `</tbody></table>`;
+      document.getElementById("mapPreviewWrap").innerHTML = htmlTbl;
+    }
+
+    fields.forEach((f) => selects[f.key].addEventListener("change", renderPreview));
+    renderPreview();
+
+    pendingMapConfirm = async () => {
+      const mapping = {};
+      fields.forEach((f) => { mapping[f.key] = parseInt(selects[f.key].value, 10); });
+      await onConfirm(mapping);
+    };
+    document.getElementById("mappingBackdrop").classList.add("open");
+  }
+
+  // Bulk Excel (.xlsx) — Diary (Exact Date Mapping & History)
+  document.getElementById("sampleDiaryBtn").addEventListener("click", () => {
+    exportToExcel("Diary_Sample.xlsx", "Diary", [
+      ["Date", "Title", "Content", "Location", "Highlight"],
+      [todayKey(), "Sample Title", "Sample diary notes here...", "Dubai", "Best moment of the day"]
+    ]);
+  });
+  document.getElementById("exportDiaryCsvBtn").addEventListener("click", () => {
+    const rows = [["Date", "Title", "Content", "Location", "Highlight"]];
+    Object.keys(app.entries).sort().forEach((k) => {
+      const e = app.entries[k];
+      rows.push([k, e.title || "", e.content || "", e.location || "", e.highlight || ""]);
+    });
+    exportToExcel(`Diary_Export_${todayKey()}.xlsx`, "Diary", rows);
+  });
+  document.getElementById("importDiaryBtn").addEventListener("click", () => document.getElementById("importDiaryFile").click());
+  document.getElementById("importDiaryFile").addEventListener("change", (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    readExcelRows(f, async (rows) => {
+      if (!rows || rows.length < 2) {
+        triggerPopup("⚠️ Empty File", "No data rows found in the selected Excel file.");
+        e.target.value = "";
+        return;
+      }
+      const header = (rows[0] || []).map((h) => String(h || "").trim().toLowerCase());
+      const findCol = (names) => header.findIndex((h) => names.some((n) => h.includes(n)));
+      let cDate = findCol(["date", "day", "തീയതി"]);
+      let cTitle = findCol(["title", "subject", "heading"]);
+      let cContent = findCol(["content", "diary", "note", "details", "description", "entry"]);
+      let cLoc = findCol(["location", "place", "city"]);
+      let cHi = findCol(["highlight", "summary"]);
+      if (cDate === -1) cDate = 0;
+      if (cContent === -1 && header.length === 3) { cLoc = 1; cContent = 2; }
+
+      openMappingModal({
+        title: "🗺️ Map Diary Excel Columns",
+        fileName: f.name,
+        rows,
+        fields: [
+          { key: "date", label: "Date", required: true, defaultIdx: cDate },
+          { key: "title", label: "Title", defaultIdx: cTitle },
+          { key: "content", label: "Content", required: true, defaultIdx: cContent },
+          { key: "location", label: "Location", defaultIdx: cLoc },
+          { key: "highlight", label: "Highlight", defaultIdx: cHi }
+        ],
+        onConfirm: async (m) => {
+          const updatedDates = new Set();
+          const batchMap = {};
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i] || [];
+            const dt = m.date >= 0 ? normalizeExcelDate(r[m.date]) : "";
+            if (!dt) continue;
+            const p = batchMap[dt] || getPage(dt);
+            const title = m.title >= 0 ? String(r[m.title] || "").trim() : "";
+            const content = m.content >= 0 ? String(r[m.content] || "").trim() : "";
+            const loc = m.location >= 0 ? String(r[m.location] || "").trim() : "";
+            const hi = m.highlight >= 0 ? String(r[m.highlight] || "").trim() : "";
+            if (title) p.title = title;
+            if (content) p.content = content;
+            if (loc) p.location = loc;
+            if (hi) p.highlight = hi;
+            if (!p.title && loc) p.title = loc;
+            p.date = dt;
+            batchMap[dt] = p;
+            updatedDates.add(dt);
+          }
+          const batch = Object.values(batchMap);
+          await idbPutBatch(STORES.entries, batch);
+          const sortedDates = Array.from(updatedDates).sort();
+          const rangeText = sortedDates.length ? `${sortedDates[0]} → ${sortedDates[sortedDates.length - 1]}` : "";
+          if (sortedDates.length) {
+            app.importHistory = Array.isArray(app.importHistory) ? app.importHistory : [];
+            app.importHistory.unshift({ ts: new Date().toLocaleString(), file: f.name, count: batch.length, range: rangeText });
+            await saveKV("importHistory", app.importHistory);
+          }
+          app.tlLimit = Math.max(app.tlLimit, Object.keys(app.entries).length);
+          renderAll(); updateQuotaMeter();
+          triggerPopup("✅ Bulk Diary Import Complete", `${batch.length} daily diary entries imported to their exact dates (${rangeText}). Open Calendar or Timeline to view every previous day's entry.`);
+        }
+      });
+      e.target.value = "";
+    });
+  });
+
+  // Bulk Excel (.xlsx) — Notebook
+  document.getElementById("sampleNbBtn").addEventListener("click", () => {
+    exportToExcel("Notebook_Sample.xlsx", "Notebook", [
+      ["Title", "Tag", "Content", "FollowUpDate", "FollowUpTime"],
+      ["Sample Note Title", "notes", "Details go here...", "", ""]
+    ]);
+  });
+  document.getElementById("exportNbCsvBtn").addEventListener("click", () => {
+    const rows = [["Title", "Tag", "Content", "FollowUpDate", "FollowUpTime"]];
+    app.notebook.forEach((n) => rows.push([n.title || "", n.tag || "notes", n.content || "", n.followDate || "", n.followTime || ""]));
+    exportToExcel(`Notebook_Export_${todayKey()}.xlsx`, "Notebook", rows);
+  });
+  document.getElementById("importNbBtn").addEventListener("click", () => document.getElementById("importNbFile").click());
+  document.getElementById("importNbFile").addEventListener("change", (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    readExcelRows(f, async (rows) => {
+      if (!rows || rows.length < 2) { triggerPopup("⚠️ Empty File", "No rows found."); e.target.value = ""; return; }
+      openMappingModal({
+        title: "🗺️ Map Notebook Excel Columns",
+        fileName: f.name,
+        rows,
+        fields: [
+          { key: "title", label: "Title", required: true, defaultIdx: 0 },
+          { key: "tag", label: "Tag", defaultIdx: 1 },
+          { key: "content", label: "Content", required: true, defaultIdx: 2 },
+          { key: "followDate", label: "FollowUpDate", defaultIdx: 3 },
+          { key: "followTime", label: "FollowUpTime", defaultIdx: 4 }
+        ],
+        onConfirm: async (m) => {
+          let added = 0;
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i] || [];
+            const title = m.title >= 0 ? r[m.title] : "";
+            const tag = m.tag >= 0 ? r[m.tag] : "notes";
+            const content = m.content >= 0 ? r[m.content] : "";
+            const fd = m.followDate >= 0 ? r[m.followDate] : "";
+            const ft = m.followTime >= 0 ? r[m.followTime] : "";
+            if (!title && !content) continue;
+            app.notebook.push({
+              id: "nb-" + Date.now() + "-" + i,
+              title: String(title || "Page"),
+              tag: String(tag || "notes"),
+              content: String(content || ""),
+              followDate: normalizeExcelDate(fd),
+              followTime: String(ft || ""),
+              todos: []
+            });
+            added++;
+          }
+          await saveCollections(); renderAll(); await updateQuotaMeter();
+          triggerPopup("✅ Excel Import Complete", `${added} notebook pages added.`);
+        }
+      });
+      e.target.value = "";
+    });
+  });
+
+  // Bulk Excel (.xlsx) — Deadlines
+  document.getElementById("sampleDlBtn").addEventListener("click", () => {
+    exportToExcel("Deadlines_Sample.xlsx", "Deadlines", [
+      ["Title", "Description", "Priority", "Status", "Category", "DueDate", "DueTime"],
+      ["Submit Report", "Details here", "high", "todo", "Work", todayKey(), "17:00"]
+    ]);
+  });
+  document.getElementById("exportDlCsvBtn").addEventListener("click", () => {
+    const rows = [["Title", "Description", "Priority", "Status", "Category", "DueDate", "DueTime"]];
+    app.tasks.forEach((t) => rows.push([t.title || "", t.desc || "", t.priority || "medium", t.status || "todo", t.category || "", t.dueDate || "", t.dueTime || ""]));
+    exportToExcel(`Deadlines_Export_${todayKey()}.xlsx`, "Deadlines", rows);
+  });
+  document.getElementById("importDlBtn").addEventListener("click", () => document.getElementById("importDlFile").click());
+  document.getElementById("importDlFile").addEventListener("change", (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    readExcelRows(f, async (rows) => {
+      if (!rows || rows.length < 2) { triggerPopup("⚠️ Empty File", "No rows found."); e.target.value = ""; return; }
+      openMappingModal({
+        title: "🗺️ Map Deadlines Excel Columns",
+        fileName: f.name,
+        rows,
+        fields: [
+          { key: "title", label: "Title", required: true, defaultIdx: 0 },
+          { key: "desc", label: "Description", defaultIdx: 1 },
+          { key: "priority", label: "Priority", defaultIdx: 2 },
+          { key: "status", label: "Status", defaultIdx: 3 },
+          { key: "category", label: "Category", defaultIdx: 4 },
+          { key: "dueDate", label: "DueDate", defaultIdx: 5 },
+          { key: "dueTime", label: "DueTime", defaultIdx: 6 }
+        ],
+        onConfirm: async (m) => {
+          let added = 0;
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i] || [];
+            const title = m.title >= 0 ? r[m.title] : "";
+            if (!title) continue;
+            app.tasks.unshift({
+              id: "dl-" + Date.now() + "-" + i,
+              title: String(title),
+              desc: m.desc >= 0 ? String(r[m.desc] || "") : "",
+              priority: m.priority >= 0 ? String(r[m.priority] || "medium") : "medium",
+              status: m.status >= 0 ? String(r[m.status] || "todo") : "todo",
+              category: m.category >= 0 ? String(r[m.category] || "") : "",
+              dueDate: m.dueDate >= 0 ? normalizeExcelDate(r[m.dueDate]) : "",
+              dueTime: m.dueTime >= 0 ? String(r[m.dueTime] || "") : ""
+            });
+            added++;
+          }
+          await saveCollections(); renderAll(); await updateQuotaMeter();
+          triggerPopup("✅ Excel Import Complete", `${added} deadlines imported.`);
+        }
+      });
+      e.target.value = "";
+    });
+  });
+
+  document.getElementById("calPrev").addEventListener("click", () => { app.calMonth--; if (app.calMonth < 0) { app.calMonth = 11; app.calYear--; } renderCalendar(); });
+  document.getElementById("calNext").addEventListener("click", () => { app.calMonth++; if (app.calMonth > 11) { app.calMonth = 0; app.calYear++; } renderCalendar(); });
+  document.getElementById("popupBtn").addEventListener("click", () => triggerPopup("🔔 HFS Daily Diary", "High-performance IndexedDB engine is active!"));
+  document.getElementById("closePopupBtn").addEventListener("click", closePopupModal);
+  document.getElementById("cancelPopupBtn").addEventListener("click", closePopupModal);
+  document.getElementById("confirmPopupYesBtn").addEventListener("click", async () => {
+    const cb = pendingConfirmCallback;
+    closePopupModal();
+    if (cb) await cb();
+  });
+  document.getElementById("popupBackdrop").addEventListener("click", (e) => { if (e.target.id === "popupBackdrop") closePopupModal(); });
+  document.getElementById("closeLightboxBtn").addEventListener("click", () => document.getElementById("lightboxBackdrop").classList.remove("open"));
+
+
+  function exportWordDoc(filename, title, lines) {
+    const bodyHtml = lines.map((l) => `<p style="margin:0 0 8px;">${escapeHtml(l).replace(/\n/g, "<br/>")}</p>`).join("");
+    const doc = `<html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head><body style="font-family:system-ui,sans-serif;padding:24px;"><h2>${escapeHtml(title)}</h2>${bodyHtml}</body></html>`;
+    downloadBlob(filename, doc, "application/msword");
+  }
+  function exportPrintPdf(title, lines) {
+    const w = window.open("", "_blank");
+    if (!w) { triggerPopup("⚠️ Popup Blocked", "Allow popups to print/save as PDF."); return; }
+    const bodyHtml = lines.map((l) => `<div style="border-bottom:1px solid #e2e8f0;padding:8px 0;white-space:pre-wrap;">${escapeHtml(l)}</div>`).join("");
+    w.document.write(`<html><head><title>${escapeHtml(title)}</title></head><body style="font-family:system-ui,sans-serif;padding:24px;"><h2>${escapeHtml(title)}</h2>${bodyHtml}<script>window.print();<\/script></body></html>`);
+    w.document.close();
+  }
+  function shareWhatsAppText(text) {
+    window.open(`https://wa.me/?text=${encodeURIComponent(text.slice(0, 3500))}`, "_blank");
+  }
+
+  document.querySelectorAll("[data-tl]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      app.tlMode = btn.dataset.tl;
+      app.tlLimit = PAGE_SIZE;
+      app.tlSelected.clear();
+      document.querySelectorAll("[data-tl]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderTimeline();
+    });
+  });
+  ["tlFromDate", "tlToDate"].forEach((id) => document.getElementById(id).addEventListener("change", () => { app.tlLimit = PAGE_SIZE; renderTimeline(); }));
+  document.getElementById("tlSelectAllBtn").addEventListener("click", () => { getTimelineRecords().forEach((r) => app.tlSelected.add(r.id)); renderTimeline(); });
+  document.getElementById("tlClearSelBtn").addEventListener("click", () => { app.tlSelected.clear(); renderTimeline(); });
+  function idbDeleteKey(store, key) {
+    if (!db) return;
+    try { db.transaction(store, "readwrite").objectStore(store).delete(key); } catch (_) {}
+  }
+  function idbDeleteKeyAsync(store, key) {
+    return new Promise((resolve) => {
+      if (!db) return resolve();
+      try {
+        const tx = db.transaction(store, "readwrite");
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (_) { resolve(); }
+    });
+  }
+  function saveCollectionsAsync() {
+    return Promise.all([
+      idbPutAsync(STORES.kv, { key: "notebook", val: app.notebook }),
+      idbPutAsync(STORES.kv, { key: "tasks", val: app.tasks }),
+      idbPutAsync(STORES.kv, { key: "meetings", val: app.meetings })
+    ]);
+  }
+  function idbPutAsync(store, obj) {
+    return new Promise((resolve) => {
+      if (!db) return resolve();
+      try {
+        const tx = db.transaction(store, "readwrite");
+        tx.objectStore(store).put(obj);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (_) { resolve(); }
+    });
+  }
+  document.getElementById("tlDeleteSelBtn").addEventListener("click", () => {
+    if (!app.tlSelected.size) {
+      return triggerPopup("ℹ️ Select Item", "Please select one or more items first to delete.");
+    }
+    const picked = getTimelineRecords().filter((r) => app.tlSelected.has(r.id));
+    if (!picked.length) return triggerPopup("ℹ️ Not Found", "No selected items found in current view.");
+
+    askDeleteConfirm(`Are you sure you want to delete ${picked.length} selected ${app.tlMode} item(s)?`, async () => {
+      if (app.tlMode === "diary") {
+        for (const rec of picked) {
+          const dk = rec.date;
+          delete app.entries[dk];
+          await idbDeleteKeyAsync(STORES.entries, dk);
+        }
+      } else if (app.tlMode === "notebook") {
+        const idSet = new Set(picked.map((r) => r.id));
+        app.notebook = app.notebook.filter((n, idx) => !idSet.has("n:" + (n.id || idx)));
+        if (!app.notebook.length) {
+          app.notebook.push({ id: "nb-" + Date.now(), title: "Page 1", tag: "notes", content: "", followDate: "", followTime: "", followAlarm: false, todos: [] });
+        }
+        app.nbIndex = Math.min(app.nbIndex, app.notebook.length - 1);
+        await saveCollectionsAsync();
+      } else {
+        const idSet = new Set(picked.map((r) => r.id));
+        app.tasks = app.tasks.filter((tk, idx) => !idSet.has("t:" + (tk.id || idx)));
+        await saveCollectionsAsync();
+      }
+
+      app.tlSelected.clear();
+      renderAll();
+      updateQuotaMeter();
+      triggerPopup("🗑️ Deleted", `${picked.length} selected item(s) deleted.`);
+    });
+  });
+  function getPickedTimeline() {
+    const all = getTimelineRecords();
+    return app.tlSelected.size ? all.filter((r) => app.tlSelected.has(r.id)) : all;
+  }
+  document.getElementById("tlShareWaBtn").addEventListener("click", () => {
+    const rows = getPickedTimeline();
+    if (!rows.length) return triggerPopup("ℹ️ Empty", "No timeline records to share.");
+    shareWhatsAppText(rows.map((r) => `• ${r.date} | ${r.title}: ${r.body}`).join("\n\n"));
+  });
+  document.getElementById("tlExportExcelBtn").addEventListener("click", () => {
+    const rows = getPickedTimeline();
+    exportToExcel(`Timeline_${app.tlMode}_${todayKey()}.xlsx`, "Timeline", [["Date", "Title", "Meta", "Content"], ...rows.map((r) => [r.date, r.title, r.meta, r.body])]);
+  });
+  document.getElementById("tlExportWordBtn").addEventListener("click", () => {
+    const rows = getPickedTimeline();
+    exportWordDoc(`Timeline_${app.tlMode}_${todayKey()}.doc`, `Timeline (${app.tlMode})`, rows.map((r) => `${r.date} — ${r.title} [${r.meta}]\n${r.body}`));
+  });
+  document.getElementById("tlExportPdfBtn").addEventListener("click", () => {
+    const rows = getPickedTimeline();
+    exportPrintPdf(`Timeline (${app.tlMode})`, rows.map((r) => `${r.date} — ${r.title} [${r.meta}]\n${r.body}`));
+  });
+
+  ["mtgFromDate", "mtgToDate"].forEach((id) => document.getElementById(id).addEventListener("change", () => { app.mtgLimit = PAGE_SIZE; renderMeetings(); }));
+  document.getElementById("mtgSelectAllBtn").addEventListener("click", () => { getFilteredMeetings().forEach((m) => app.mtgSelected.add(m.id)); renderMeetings(); });
+  document.getElementById("mtgClearSelBtn").addEventListener("click", () => { app.mtgSelected.clear(); renderMeetings(); });
+  function getPickedMeetings() {
+    const all = getFilteredMeetings();
+    return app.mtgSelected.size ? all.filter((m) => app.mtgSelected.has(m.id)) : all;
+  }
+  document.getElementById("mtgShareWaBtn").addEventListener("click", () => {
+    const rows = getPickedMeetings();
+    if (!rows.length) return triggerPopup("ℹ️ Empty", "No meetings to share.");
+    shareWhatsAppText(rows.map((m) => `🤝 ${m.date || ""} ${m.time || ""} | ${m.subject}\nNotes: ${m.notes || ""}\nFollow-Up: ${m.followUp || ""}`).join("\n\n"));
+  });
+  document.getElementById("mtgExportExcelBtn").addEventListener("click", () => {
+    const rows = getPickedMeetings();
+    exportToExcel(`Meetings_${todayKey()}.xlsx`, "Meetings", [["Date", "Time", "Subject", "Attendees", "Status", "Notes", "FollowUp"], ...rows.map((m) => [m.date, m.time, m.subject, m.attendees, m.status, m.notes, m.followUp])]);
+  });
+  document.getElementById("mtgExportWordBtn").addEventListener("click", () => {
+    const rows = getPickedMeetings();
+    exportWordDoc(`Meetings_${todayKey()}.doc`, "Meetings & Follow-Ups", rows.map((m) => `${m.date || ""} ${m.time || ""} — ${m.subject}\nAttendees: ${m.attendees || ""}\nNotes: ${m.notes || ""}\nFollow-Up: ${m.followUp || ""}`));
+  });
+  document.getElementById("mtgExportPdfBtn").addEventListener("click", () => {
+    const rows = getPickedMeetings();
+    exportPrintPdf("Meetings & Follow-Ups", rows.map((m) => `${m.date || ""} ${m.time || ""} — ${m.subject}\nAttendees: ${m.attendees || ""}\nNotes: ${m.notes || ""}\nFollow-Up: ${m.followUp || ""}`));
+  });
+
+  ["expFromDate", "expToDate"].forEach((id) => document.getElementById(id).addEventListener("change", () => { app.expLimit = PAGE_SIZE; renderExpenses(); }));
+  document.getElementById("expSelectAllBtn").addEventListener("click", () => { getFilteredExpenses().forEach((x) => app.expSelected.add(x.id)); renderExpenses(); });
+  document.getElementById("expClearSelBtn").addEventListener("click", () => { app.expSelected.clear(); renderExpenses(); });
+  function getPickedExpenses() {
+    const all = getFilteredExpenses();
+    return app.expSelected.size ? all.filter((x) => app.expSelected.has(x.id)) : all;
+  }
+  document.getElementById("expShareWaBtn").addEventListener("click", () => {
+    const rows = getPickedExpenses();
+    if (!rows.length) return triggerPopup("ℹ️ Empty", "No expenses to share.");
+    const sum = rows.reduce((a, b) => a + b.amt, 0);
+    shareWhatsAppText(`💸 Expenses (Total: ${sum.toFixed(2)})\n` + rows.map((r) => `• ${r.dk} | ${r.text}: ${r.amt.toFixed(2)}`).join("\n"));
+  });
+  document.getElementById("expExportExcelBtn").addEventListener("click", () => {
+    const rows = getPickedExpenses();
+    exportToExcel(`Expenses_${todayKey()}.xlsx`, "Expenses", [["Date", "Description", "Amount"], ...rows.map((r) => [r.dk, r.text, r.amt])]);
+  });
+  document.getElementById("expExportPdfBtn").addEventListener("click", () => {
+    const rows = getPickedExpenses();
+    const sum = rows.reduce((a, b) => a + b.amt, 0);
+    exportPrintPdf(`Expenses (Total: ${sum.toFixed(2)})`, rows.map((r) => `${r.dk} — ${r.text}: ${r.amt.toFixed(2)}`));
+  });
+
+  (async function boot() {
+    await loadAllData();
+    renderAll();
+  })();
+})();
+</script>
+
+
+
+</body>
+</html>
